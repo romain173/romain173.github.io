@@ -12,7 +12,7 @@ La Ronde est le plus grand parc d’attractions du Québec et le deuxième plus 
 
 **CLIENT** — La Ronde
 **AGENCY** — Vibrant
-**SERVICE** — Direction créative, Direction artistique, Design graphique, Ingénierie de prompt, Motion design, Montage, Postproduction
+**SERVICE** — Direction créative, Direction artistique, Design graphique, Images et vidéos générées par IA, Motion design, Montage, Postproduction
 
 == media
 

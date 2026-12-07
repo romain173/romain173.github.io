@@ -37,7 +37,7 @@ L’IA est pleinement intégrée à notre pipeline de production. Ainsi, tout de
 - Génération Motion IA
 - VFX assistés par IA
 - Développement visuel et prévis
-- Ingénierie de prompt
+- Images et vidéos générées par IA
 
 == process
 
