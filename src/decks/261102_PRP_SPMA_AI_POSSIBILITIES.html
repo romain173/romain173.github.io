@@ -207,12 +207,6 @@
     <div class="box"><video src="261102_PRP_SPMA_AI_POSSIBILITIES/20-screen-replacement.mp4" muted loop playsinline preload="none"></video></div>
     <div class="num">20</div>
   </section>
-<section class="slide s-vid" data-n="21">
-    <div class="hd"><div class="brand">Ranko</div><div class="sec">AI Possibilities</div></div>
-    <div class="bar">AI Commercial · Couche-Tard × Labatt</div>
-    <div class="box"><video src="261102_PRP_SPMA_AI_POSSIBILITIES/21-couche-tard-labatt.mp4" muted loop playsinline controls preload="none"></video></div>
-    <div class="num">21</div>
-  </section>
 </div>
 <nav class="rail"></nav>
 <script>
@@ -220,7 +214,7 @@ const S=[...document.querySelectorAll('.stage .slide')];
 const rail=document.querySelector('.rail');
 const T=S.map((s,i)=>{const t=document.createElement('div');t.className='th';t.innerHTML=`<b>${i+1}</b><div class="mini"></div>`;
   const c=s.cloneNode(true);c.classList.remove('on');c.querySelectorAll('iframe').forEach(f=>f.remove());const v=c.querySelector('video');
-  if(v){v.removeAttribute('loop');v.removeAttribute('controls');v.preload='metadata';v.src=v.getAttribute('src')+'#t=0.5';}
+  if(v){v.removeAttribute('loop');v.preload='metadata';v.src=v.getAttribute('src')+'#t=0.5';}
   t.querySelector('.mini').appendChild(c);t.addEventListener('click',e=>{e.stopPropagation();go(i+1)});rail.appendChild(t);return t});
 function fit(){const rw=rail.offsetWidth;const k=Math.min((innerWidth-rw)/1920,innerHeight/1080);S.forEach(s=>s.style.transform=`translate(-50%,-50%) scale(${k})`);
   T.forEach(t=>{const m=t.querySelector('.mini');m.firstChild.style.transform=`scale(${m.clientWidth/1920})`})}
@@ -232,7 +226,7 @@ function go(n){n=Math.max(1,Math.min(S.length,n|0||1));
 const cur=()=>parseInt(location.hash.slice(1))||1;
 addEventListener('resize',fit);addEventListener('hashchange',()=>go(cur()));
 addEventListener('keydown',e=>{if(['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();go(cur()+1)}if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();go(cur()-1)}});
-document.querySelector('.stage').addEventListener('click',e=>{if(e.target.closest('[data-ba],.rk-zb,video[controls]'))return;go(cur()+(e.clientX<rail.offsetWidth+(innerWidth-rail.offsetWidth)/3?-1:1))});
+document.querySelector('.stage').addEventListener('click',e=>{if(e.target.closest('[data-ba],.rk-zb'))return;go(cur()+(e.clientX<rail.offsetWidth+(innerWidth-rail.offsetWidth)/3?-1:1))});
 fit();go(cur());
 </script><script id="before-after">(function(){var cur=null;function set(el,e){var r=el.getBoundingClientRect();var p=Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100));el.style.setProperty('--p',p+'%')}document.addEventListener('pointerdown',function(e){var h=e.target.closest&&e.target.closest('[data-ba-handle]');if(!h)return;cur=h.closest('[data-ba]');e.preventDefault();e.stopPropagation();set(cur,e)},true);document.addEventListener('pointermove',function(e){if(cur){e.preventDefault();set(cur,e)}},true);document.addEventListener('pointerup',function(){cur=null},true)})();</script>
 <script id="ba-sync">(function(){
