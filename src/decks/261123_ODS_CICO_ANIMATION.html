@@ -25,10 +25,18 @@ figcaption{display:flex;gap:22px;align-items:baseline;margin:20px 4px 0}
 .film iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
 .note{margin:20px 4px 0;font-family:'Azeret Mono',ui-monospace,Menlo,monospace;font-weight:300;font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:#5d6a94}
 .note a{color:#00627b}
-@media (max-width:600px){.film{border-radius:8px}}
+.titre{margin:0 0 22px;font-size:clamp(24px,3vw,36px)}
+.titre.suite{margin-top:96px}
+.video{border-radius:14px;overflow:hidden;background:#f4f6f5;box-shadow:0 22px 34px -26px rgba(23,21,59,.35)}
+.video video{display:block;width:100%;height:auto;aspect-ratio:16/9}
+@media (max-width:600px){.film,.video{border-radius:8px}}
 </style></head>
 <body><main>
 <header><h1>Visit Qatar Experience<br>Animation</h1><p>Version 1 · 2 min 05 · voice-over and music · work in progress</p></header>
+<h2 class="titre">HTML version</h2>
 <div class="film"><iframe src="261123_ODS_CICO_ANIMATION/index.html?client=1&amp;v=20261215e" title="Visit Qatar Experience — Animation" allow="autoplay; fullscreen"></iframe></div>
 <p class="note">Press Play · sound on · best viewed on a computer · <a href="261123_ODS_CICO_ANIMATION/index.html?client=1&amp;v=20261215e" target="_blank" rel="noopener">open full window ↗</a></p>
+<h2 class="titre suite">.mp4 version</h2>
+<div class="video"><video controls playsinline preload="metadata" poster="261123_ODS_CICO_ANIMATION/animation_v1_poster.jpg?v=20261215f" src="261123_ODS_CICO_ANIMATION/animation_v1.mp4?v=20261215f"></video></div>
+<p class="note">Same film as a video file · plays on phones</p>
 </main></body></html>
