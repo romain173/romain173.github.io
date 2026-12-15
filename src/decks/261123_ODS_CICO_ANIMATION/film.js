@@ -341,9 +341,15 @@ function cadre() {
      Rétréci, un iPhone garde chaque tuile et chaque halo en mémoire à la grande taille x 3 : à l'arrivée du téléphone et des halos la mémoire graphique sature et la page plante. */
   if (PETIT) { scene.style.zoom = s; scene.style.transform = `translate(${(innerWidth - 1920 * s) / 2 / s}px,0px)`; return; }
   scene.style.zoom = '';
-  scene.style.transform = `translate(${(innerWidth - 1920 * s) / 2}px,${CLIENT ? 0 : (h - 1080 * s) / 2}px) scale(${s})`;   // en mode client l'image est calée en haut : aucun bord sombre autour
+  scene.style.transform = `translate(${(innerWidth - 1920 * s) / 2}px,${CLIENT && !(document.fullscreenElement || document.webkitFullscreenElement) ? 0 : (h - 1080 * s) / 2}px) scale(${s})`;   // en mode client l'image est calée en haut : aucun bord sombre autour
 }
 addEventListener('resize', cadre); cadre();
+/* bouton plein écran (2026-12-15) : toute la page du film passe en plein écran ; un 2e clic en sort */
+const pleinEcran = () => document.fullscreenElement || document.webkitFullscreenElement;
+el('plein').onclick = () => { const d = document.documentElement;
+  if (pleinEcran()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  else { const f = d.requestFullscreen || d.webkitRequestFullscreen; if (f) { const r = f.call(d); if (r && r.catch) r.catch(() => { }); } } };
+['fullscreenchange', 'webkitfullscreenchange'].forEach(e => document.addEventListener(e, cadre));
 va(q.has('t') ? +q.get('t') : 0);
 window.FILM = { petit: PETIT, C, cles, fond2, lumhaut, mots, va, dessine, K, tuiles, lance, arrete, get image() { return image; } };
 document.title = 'PRET ' + document.title;

@@ -32,15 +32,20 @@ figcaption{display:flex;gap:22px;align-items:baseline;margin:20px 4px 0}
 .barre{height:52px;background:#161c1f;display:flex;align-items:center;gap:14px;padding:0 14px;box-sizing:border-box}
 .barre button{background:#308195;color:#fff;border:0;border-radius:8px;height:34px;min-width:74px;font:14px/1 -apple-system,Helvetica,Arial,sans-serif;cursor:pointer}
 .barre input{flex:1 1 auto;margin:0;accent-color:#308195}
+.barre .plein{min-width:40px;width:40px;flex:0 0 auto;display:flex;align-items:center;justify-content:center}
+.video:fullscreen{display:flex;flex-direction:column;border-radius:0;background:#f4f6f5}
+.video:fullscreen video{flex:1 1 auto;min-height:0;height:auto;aspect-ratio:auto;object-fit:contain}
+.video:-webkit-full-screen{display:flex;flex-direction:column;border-radius:0;background:#f4f6f5}
+.video:-webkit-full-screen video{flex:1 1 auto;min-height:0;height:auto;aspect-ratio:auto;object-fit:contain}
 @media (max-width:600px){.film,.video{border-radius:8px}}
 </style></head>
 <body><main>
 <header><h1>Visit Qatar Experience<br>Animation</h1><p>Version 1 · 2 min 05 · voice-over and music · work in progress</p></header>
 <h2 class="titre">Html version</h2>
-<div class="film"><iframe src="261123_ODS_CICO_ANIMATION/index.html?client=1&amp;v=20261215e" title="Visit Qatar Experience — Animation" allow="autoplay; fullscreen"></iframe></div>
-<p class="note">Press Play · sound on · best viewed on a computer · <a href="261123_ODS_CICO_ANIMATION/index.html?client=1&amp;v=20261215e" target="_blank" rel="noopener">open full window ↗</a></p>
+<div class="film"><iframe src="261123_ODS_CICO_ANIMATION/index.html?client=1&amp;v=20261215g" title="Visit Qatar Experience — Animation" allow="autoplay; fullscreen"></iframe></div>
+<p class="note">Press Play · sound on · best viewed on a computer · <a href="261123_ODS_CICO_ANIMATION/index.html?client=1&amp;v=20261215g" target="_blank" rel="noopener">open full window ↗</a></p>
 <h2 class="titre suite">.mp4 version</h2>
-<div class="video"><video id="vid" playsinline preload="metadata" poster="261123_ODS_CICO_ANIMATION/animation_v1_poster.jpg?v=20261215f" src="261123_ODS_CICO_ANIMATION/animation_v1.mp4?v=20261215f"></video><div class="barre"><button id="vjouer" type="button">Play</button><input id="vtemps" type="range" min="0" max="1000" value="0" step="1" aria-label="Time"></div></div>
+<div class="video" id="vbloc"><video id="vid" playsinline preload="metadata" poster="261123_ODS_CICO_ANIMATION/animation_v1_poster.jpg?v=20261215f" src="261123_ODS_CICO_ANIMATION/animation_v1.mp4?v=20261215f"></video><div class="barre"><button id="vjouer" type="button">Play</button><input id="vtemps" type="range" min="0" max="1000" value="0" step="1" aria-label="Time"><button id="vplein" class="plein" type="button" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button></div></div>
 <p class="note">Same film as a video file · plays on phones</p>
 </main>
 <script>
@@ -50,6 +55,11 @@ b.onclick=bascule;v.onclick=bascule;
 v.onplay=function(){b.textContent='Pause';};v.onpause=v.onended=function(){b.textContent='Play';};
 v.ontimeupdate=function(){if(!tire&&v.duration)t.value=Math.round(v.currentTime/v.duration*1000);};
 t.oninput=function(){tire=true;if(v.duration)v.currentTime=t.value/1000*v.duration;};
-t.onchange=function(){tire=false;};})();
+t.onchange=function(){tire=false;};
+var bloc=document.getElementById('vbloc');
+document.getElementById('vplein').onclick=function(){var d=document,en=d.fullscreenElement||d.webkitFullscreenElement;
+if(en){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return;}
+var f=bloc.requestFullscreen||bloc.webkitRequestFullscreen;
+if(f){var p=f.call(bloc);if(p&&p.catch)p.catch(function(){});}else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();};})();
 </script>
 </body></html>

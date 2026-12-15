@@ -13,6 +13,8 @@
   const pages = document.createElement('div'); pages.id = 'pages'; pages.style.cssText = 'position:absolute;inset:0;visibility:hidden;transform-style:preserve-3d';
   pages.style.perspective = '2400px'; pages.style.perspectiveOrigin = '714px 540px';
   /* chaque page = le VRAI dashboard de Cinco, vivant (il s'anime tout seul : jauge qui monte, barres qui avancent, chiffres qui comptent) ; dessous, la capture fixe en secours */
+  /* EXPORT MP4 (?ralenti=N) : pendant l'export le film est capturé N fois plus lentement que la vraie vitesse ; les animations des dashboards, qui vivent en temps réel, sont ralenties d'autant pour être à la bonne vitesse dans la vidéo */
+  const RAL = +(new URLSearchParams(location.search).get('ralenti')) || 1;
   const VUES = [['exec', null], ['barriers', /top barriers/i], ['audience', /behavioural audience clusters/i], ['actions', null]];
   const P = [1, 2, 3, 4].map((n, i) => { const d = document.createElement('div');
     d.style.cssText = `position:absolute;left:${X0}px;top:${Y0}px;width:${L}px;height:${H}px;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 26px 50px -22px #0545543d,0 4px 12px -4px #0545541f;opacity:0`;
@@ -24,7 +26,7 @@
   /* (re)lance la page : on change de vue pour que le dashboard rejoue ses animations, puis on va à la partie voulue */
   function lance(o, phase) { if (!o.pret) return; try { const w = o.ifr.contentWindow, doc = o.ifr.contentDocument, clic = v => { const b = doc.querySelector(`[data-view="${v}"]`); b && b.click(); };
       const exec = o.vue[0] === 'exec';
-      w.__LENT = exec ? 4.2 : 0; w.__LENT_MS = exec ? 4200 : 0;   // planche 18 : le 51 et sa jauge montent pendant toute la planche
+      w.__LENT = exec ? 4.2 * RAL : 0; w.__LENT_MS = exec ? 4200 * RAL : 0;   // planche 18 : le 51 et sa jauge montent pendant toute la planche
       const carte = () => { const e = o.vue[1] && [...doc.querySelectorAll('h3')].find(x => o.vue[1].test(x.textContent)); return e && (e.closest('.card') || e.parentElement.parentElement); };
       const va = () => { const c = carte(); if (c) c.scrollIntoView({ block: 'center', behavior: 'instant' }); else if (!o.vue[1]) { const m = doc.querySelector('main') || doc.scrollingElement; m && (m.scrollTop = 0); } };
       const ouvre = () => { clic(o.vue[0] === 'web' ? 'exec' : 'web'); clic(o.vue[0]); setTimeout(va, 60); setTimeout(va, 400); };
@@ -37,16 +39,16 @@
       /* tout est remis à ZÉRO (la page est encore hors du cadre) ; rend la liste de ce qu'il faudra lancer à l'arrivée */
       const zero = () => { const c = carte(), S = []; if (!c) return S; const vus = new Set();
         if (o.vue[0] === 'barriers') [...c.querySelectorAll('[data-w]')].forEach(b => { const rang = b.closest('tr,li') || b.parentElement.parentElement.parentElement;   /* planche 19 : barres, pourcentages et sessions, tous en même temps */
-          b.style.transition = 'none'; b.style.width = '0'; S.push(() => { b.style.transition = 'width 3s cubic-bezier(.3,0,.2,1)'; b.style.width = b.dataset.w + '%'; });
-          nombres(rang).concat([...rang.querySelectorAll('.br-sig-n')]).forEach(n => { if (!vus.has(n)) { vus.add(n); S.push(compte(n, 3000)); } }); });
-        if (o.vue[0] === 'audience') [...c.querySelectorAll('.cluster')].forEach(g => { const n = g.querySelector('.cl-share'), a = g.querySelector('.cl-ring circle:nth-of-type(2)'); if (n) S.push(compte(n, 2800));   /* planche 20 : les pourcentages et le trait de leur rond */
-          if (a) { const but = a.getAttribute('stroke-dashoffset'), tour = a.getAttribute('stroke-dasharray'); a.style.transition = 'none'; a.style.strokeDashoffset = tour; S.push(() => { a.style.transition = 'stroke-dashoffset 2.8s cubic-bezier(.22,.6,.36,1)'; a.style.strokeDashoffset = but; }); } });
+          b.style.transition = 'none'; b.style.width = '0'; S.push(() => { b.style.transition = `width ${3 * RAL}s cubic-bezier(.3,0,.2,1)`; b.style.width = b.dataset.w + '%'; });
+          nombres(rang).concat([...rang.querySelectorAll('.br-sig-n')]).forEach(n => { if (!vus.has(n)) { vus.add(n); S.push(compte(n, 3000 * RAL)); } }); });
+        if (o.vue[0] === 'audience') [...c.querySelectorAll('.cluster')].forEach(g => { const n = g.querySelector('.cl-share'), a = g.querySelector('.cl-ring circle:nth-of-type(2)'); if (n) S.push(compte(n, 2800 * RAL));   /* planche 20 : les pourcentages et le trait de leur rond */
+          if (a) { const but = a.getAttribute('stroke-dashoffset'), tour = a.getAttribute('stroke-dasharray'); a.style.transition = 'none'; a.style.strokeDashoffset = tour; S.push(() => { a.style.transition = `stroke-dashoffset ${2.8 * RAL}s cubic-bezier(.22,.6,.36,1)`; a.style.strokeDashoffset = but; }); } });
         return S; };
       const tour = (o.tour = (o.tour || 0) + 1), si = fn => () => { if (o.tour === tour) fn(); };
       if (phase === 'prep') { ouvre(); setTimeout(si(() => { va(); zero(); o.ouverte = true; }), 700); return; }   /* AVANT l'arrivée : la bonne vue, la bonne partie, tout à zéro. Rien ne change plus pendant que la page entre */
       const part = () => { va(); const S = zero(); setTimeout(si(() => S.forEach(g => g())), 60);
         /* page des actions : le dégradé vert (classe rx-top du dashboard) passe de l'action 01 à la 02 puis à la 03 */
-        if (o.vue[0] === 'actions') [1, 2, 3].forEach((n, k) => setTimeout(si(() => { doc.querySelectorAll('.rx-item').forEach(x => x.classList.remove('rx-top')); const c = doc.getElementById('rec-' + n); c && c.classList.add('rx-top'); }), 400 + 900 * k)); };
+        if (o.vue[0] === 'actions') [1, 2, 3].forEach((n, k) => setTimeout(si(() => { doc.querySelectorAll('.rx-item').forEach(x => x.classList.remove('rx-top')); const c = doc.getElementById('rec-' + n); c && c.classList.add('rx-top'); }), (400 + 900 * k) * RAL)); };
       if (o.ouverte) part(); else { ouvre(); setTimeout(si(part), 700); o.ouverte = true; }
     } catch (e) { } }
   scene.insertBefore(pages, $('suite'));
