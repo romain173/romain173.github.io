@@ -297,12 +297,18 @@ function va(f) {
 const CLIENT = q.get('client') === '1'; if (CLIENT) { document.body.classList.add('client'); bouton.textContent = 'Play'; }
 let sonParti = false;
 /* LA MUSIQUE (Romain, 2026-12-15) : « ambient chill downtempo », jouée telle quelle depuis le début ; sa note finale tombe à 2 min 04, comme la fin du film. Volume réglable par l'adresse : ?musique=0.2 (0 = sans musique). */
-const musique = el('musique'), VOL_MUSIQUE = q.has('musique') ? +q.get('musique') : .05;
+/* Le niveau de la musique (5 %) est maintenant DANS le fichier (assets/son/musique_niveau_005.mp3) : un iPhone ne laisse pas une page régler le volume d'un son. ?musique=0 = sans musique ; ?musique=0.5 = encore deux fois moins fort (ordinateur seulement). */
+const musique = el('musique'), VOL_MUSIQUE = q.has('musique') ? Math.min(1, +q.get('musique')) : 1;
+const cale = (a, s) => { try { a.currentTime = Math.max(0, s); } catch (e) { } };
+const suit = (a, s) => { if (a.paused || a.readyState < 3) return; const m = performance.now(); if (Math.abs(a.currentTime - s) > .3 && m - (a._cal || 0) > 1500) { a._cal = m; cale(a, s); } };
 function tic() {
   if (!joue) return;
-  let t = (performance.now() - t0) / 1000;
-  if (!sansSon && sonParti && !voix.paused) t = voix.currentTime + VOIX0 / FPS;          // dès que la voix joue, c'est elle qui donne le temps
-  else if (!sansSon && !sonParti && t >= VOIX0 / FPS) { sonParti = true; voix.currentTime = t - VOIX0 / FPS; if (VOL_MUSIQUE > 0 && Math.abs(musique.currentTime - t) > .08) musique.currentTime = t; voix.play().catch(() => { sansSon = true; }); }
+  /* (2026-12-15, lecture sur téléphone) l'HORLOGE DE LA PAGE donne le temps ; la voix et la musique la suivent et sont recalées si elles s'écartent.
+     Avant, la voix donnait le temps : sur téléphone, si elle ne démarrait pas ou chargeait lentement, l'image restait figée. */
+  const t = (performance.now() - t0) / 1000;
+  if (!sansSon) { const tv = t - VOIX0 / FPS;
+    if (tv >= 0) { if (!sonParti) { sonParti = true; cale(voix, tv); voix.play().catch(() => { }); } else suit(voix, tv); }
+    if (VOL_MUSIQUE > 0) suit(musique, t); }
   const f = Math.floor(t * FPS + 1e-3);
   if (f >= FIN_BARRE) { arrete(); va(FIN_BARRE); return; }
   if (f !== image) va(f);
@@ -312,7 +318,11 @@ function lance() {
   if (image >= FIN_BARRE - 1) va(0);
   joue = true; sonParti = false; bouton.textContent = 'Pause'; document.body.classList.add('joue');
   t0 = performance.now() - image / FPS * 1000; requestAnimationFrame(tic);
-  if (!sansSon && VOL_MUSIQUE > 0) { musique.volume = VOL_MUSIQUE; musique.currentTime = image / FPS; musique.play().catch(() => { }); }   // la musique part avec l'image 0 du film et finit avec lui
+  /* les deux sons sont lancés ICI, dans le geste de l'utilisateur : un téléphone refuse tout son lancé plus tard par le programme */
+  if (!sansSon) { const tv = (image - VOIX0) / FPS;
+    if (tv >= 0) { sonParti = true; cale(voix, tv); voix.play().catch(() => { }); }
+    else { voix.muted = true; voix.play().then(() => { if (!sonParti) voix.pause(); voix.muted = false; }).catch(() => { voix.muted = false; }); }   // avant le début de la voix : on la « déverrouille » en silence
+    if (VOL_MUSIQUE > 0) { try { musique.volume = VOL_MUSIQUE; } catch (e) { } cale(musique, image / FPS); musique.play().catch(() => { }); } }   // la musique part avec l'image 0 du film et finit avec lui
 }
 function arrete() { joue = false; bouton.textContent = CLIENT ? 'Play' : 'Lecture'; document.body.classList.remove('joue'); voix.pause(); musique.pause(); }
 bouton.onclick = () => joue ? arrete() : lance();
