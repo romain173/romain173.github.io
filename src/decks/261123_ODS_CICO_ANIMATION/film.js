@@ -324,7 +324,7 @@ function lance() {
   if (!sansSon) { const tv = (image - VOIX0) / FPS;
     if (tv >= 0) { sonParti = true; cale(voix, tv); voix.play().catch(() => { }); }
     else { voix.muted = true; voix.play().then(() => { if (!sonParti) voix.pause(); voix.muted = coupe; }).catch(() => { voix.muted = coupe; }); }   // avant le début de la voix : on la « déverrouille » en silence
-    if (VOL_MUSIQUE > 0) { try { musique.volume = VOL_MUSIQUE; } catch (e) { } cale(musique, image / FPS); musique.play().catch(() => { }); } }   // la musique part avec l'image 0 du film et finit avec lui
+    if (VOL_MUSIQUE > 0) { try { musique.volume = VOL_MUSIQUE * vol; } catch (e) { } cale(musique, image / FPS); musique.play().catch(() => { }); } }   // la musique part avec l'image 0 du film et finit avec lui
 }
 function arrete() { joue = false; bouton.textContent = CLIENT ? 'Play' : 'Lecture'; document.body.classList.remove('joue'); voix.pause(); musique.pause(); }
 bouton.onclick = () => joue ? arrete() : lance();
@@ -345,9 +345,12 @@ function cadre() {
 }
 addEventListener('resize', cadre); cadre();
 /* bouton son (2026-12-15) : coupe ou remet la voix et la musique ; le film continue */
-let coupe = false;
-el('son').onclick = () => { coupe = !coupe; voix.muted = coupe; musique.muted = coupe; el('son').classList.toggle('coupe', coupe); };
-if (sansSon) el('son').style.display = 'none';
+let coupe = false, vol = 1;
+const son = () => { voix.muted = coupe; musique.muted = coupe; try { voix.volume = vol; musique.volume = VOL_MUSIQUE * vol; } catch (e) { } el('son').classList.toggle('coupe', coupe || vol === 0); };
+el('son').onclick = () => { coupe = !coupe; if (!coupe && vol === 0) { vol = 1; el('volume').value = 100; } son(); };
+/* barre de volume (2026-12-15) : règle la voix et la musique ensemble ; à zéro le haut-parleur est barré. Un iPhone ne laisse pas une page régler le volume : la barre y est cachée (écran étroit), on y règle le son avec les boutons du téléphone. */
+el('volume').oninput = () => { vol = el('volume').value / 100; coupe = false; son(); };
+if (sansSon) { el('son').style.display = 'none'; el('volume').style.display = 'none'; }
 /* bouton plein écran (2026-12-15) : toute la page du film passe en plein écran ; un 2e clic en sort */
 const pleinEcran = () => document.fullscreenElement || document.webkitFullscreenElement;
 el('plein').onclick = () => { const d = document.documentElement;
