@@ -295,7 +295,7 @@ function va(f) {
 }
 /* MODE CLIENT (?client=1) : la page en ligne. Barre réduite : un bouton lecture et le curseur de temps, sans repères ni numéros d'image. */
 const CLIENT = q.get('client') === '1';
-const PETIT = q.has('zoom') ? q.get('zoom') === '1' : (CLIENT && (matchMedia('(pointer:coarse)').matches || innerWidth < 900));   // téléphone ou tablette (écran tactile) : version allégée
+const PETIT = q.get('zoom') === '1';   // version allégée (zoom + dashboards fixes) : COUPÉE par défaut, Romain l'a trouvée pire sur son téléphone (2026-12-15) ; ?zoom=1 pour l'essayer
  if (CLIENT) { document.body.classList.add('client'); bouton.textContent = 'Play'; }
 let sonParti = false;
 /* LA MUSIQUE (Romain, 2026-12-15) : « ambient chill downtempo », jouée telle quelle depuis le début ; sa note finale tombe à 2 min 04, comme la fin du film. Volume réglable par l'adresse : ?musique=0.2 (0 = sans musique). */
