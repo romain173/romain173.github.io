@@ -325,7 +325,7 @@ addEventListener('keydown', e => {
 function cadre() {
   if (q.get('propre') === '1') { document.body.classList.add('propre'); scene.style.transform = ''; return; }
   const h = innerHeight - (CLIENT ? 52 : 112), s = Math.min(innerWidth / 1920, h / 1080);
-  scene.style.transform = `translate(${(innerWidth - 1920 * s) / 2}px,${(h - 1080 * s) / 2}px) scale(${s})`;
+  scene.style.transform = `translate(${(innerWidth - 1920 * s) / 2}px,${CLIENT ? 0 : (h - 1080 * s) / 2}px) scale(${s})`;   // en mode client l'image est calée en haut : aucun bord sombre autour
 }
 addEventListener('resize', cadre); cadre();
 va(q.has('t') ? +q.get('t') : 0);
