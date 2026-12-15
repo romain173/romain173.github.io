@@ -52,8 +52,12 @@ html,body{margin:0;height:100%;background:#0f1416;overflow:hidden;font-family:VQ
 #reperes b.ici{color:#161c1f;background:#e8a13a}
 #barre .n{min-width:210px;font-variant-numeric:tabular-nums;font-size:16px;color:#fff}
 #barre .p{min-width:230px;color:#8fb7c1}
-#barre #plein{min-width:40px;width:40px;display:flex;align-items:center;justify-content:center;margin-left:auto}
-body.client #barre #plein{margin-left:0;flex:0 0 auto}
+#barre #plein,#barre #son{min-width:40px;width:40px;display:flex;align-items:center;justify-content:center}
+#barre #son{margin-left:auto}
+body.client #barre #plein,body.client #barre #son{margin-left:0;flex:0 0 auto}
+#son .son-non,#son.coupe .son-oui{display:none}
+#son.coupe .son-non{display:block}
+#son.coupe{background:#4b5a60}
 body.propre #barre{display:none}
 body.client{background:#f4f6f5}
 body.client #barre{height:52px;flex-wrap:nowrap;align-content:center;padding:0 14px;gap:14px}
@@ -140,11 +144,11 @@ body.client #reperes,body.client #barre .n,body.client #barre .p{display:none}
   <p id="titre17"><span style="color:#00627b">Conversational</span><span style="color:#054554">intelligence</span></p>
   <div id="suite"><div id="boite"><div id="t2"><div class="s"></div><div class="f"></div></div></div></div>
 </div>
-<div id="barre"><button id="jouer">Lecture</button><div id="piste"><input id="temps" type="range" min="0" max="3054" value="0" step="1"><div id="reperes"></div></div><span class="n" id="compteur"></span><span class="p" id="planche"></span><button id="plein" type="button" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button></div>
+<div id="barre"><button id="jouer">Lecture</button><div id="piste"><input id="temps" type="range" min="0" max="3054" value="0" step="1"><div id="reperes"></div></div><span class="n" id="compteur"></span><span class="p" id="planche"></span><button id="son" type="button" title="Sound" aria-label="Sound"><svg class="son-oui" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h2.5L8 3v10L4.5 10H2z" fill="currentColor"/><path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6.3 6.3 0 0 1 0 9"/></svg><svg class="son-non" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h2.5L8 3v10L4.5 10H2z" fill="currentColor"/><path d="M10.8 6l3.6 4M14.4 6l-3.6 4"/></svg></button><button id="plein" type="button" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button></div>
 <audio id="voix" src="assets/son/voix_air_v20.mp3" preload="auto"></audio>
 <audio id="musique" src="assets/son/musique_niveau_005.mp3" preload="auto"></audio>
-<script src="tuiles_data.js?v=20261215zb"></script>
-<script src="film.js?v=20261215zb"></script>
-<script src="film9.js?v=20261215zb"></script>
-<script src="film18.js?v=20261215zb"></script>
+<script src="tuiles_data.js?v=20261215zc"></script>
+<script src="film.js?v=20261215zc"></script>
+<script src="film9.js?v=20261215zc"></script>
+<script src="film18.js?v=20261215zc"></script>
 </html>

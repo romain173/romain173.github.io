@@ -323,7 +323,7 @@ function lance() {
   /* les deux sons sont lancés ICI, dans le geste de l'utilisateur : un téléphone refuse tout son lancé plus tard par le programme */
   if (!sansSon) { const tv = (image - VOIX0) / FPS;
     if (tv >= 0) { sonParti = true; cale(voix, tv); voix.play().catch(() => { }); }
-    else { voix.muted = true; voix.play().then(() => { if (!sonParti) voix.pause(); voix.muted = false; }).catch(() => { voix.muted = false; }); }   // avant le début de la voix : on la « déverrouille » en silence
+    else { voix.muted = true; voix.play().then(() => { if (!sonParti) voix.pause(); voix.muted = coupe; }).catch(() => { voix.muted = coupe; }); }   // avant le début de la voix : on la « déverrouille » en silence
     if (VOL_MUSIQUE > 0) { try { musique.volume = VOL_MUSIQUE; } catch (e) { } cale(musique, image / FPS); musique.play().catch(() => { }); } }   // la musique part avec l'image 0 du film et finit avec lui
 }
 function arrete() { joue = false; bouton.textContent = CLIENT ? 'Play' : 'Lecture'; document.body.classList.remove('joue'); voix.pause(); musique.pause(); }
@@ -344,6 +344,10 @@ function cadre() {
   scene.style.transform = `translate(${(innerWidth - 1920 * s) / 2}px,${CLIENT && !(document.fullscreenElement || document.webkitFullscreenElement) ? 0 : (h - 1080 * s) / 2}px) scale(${s})`;   // en mode client l'image est calée en haut : aucun bord sombre autour
 }
 addEventListener('resize', cadre); cadre();
+/* bouton son (2026-12-15) : coupe ou remet la voix et la musique ; le film continue */
+let coupe = false;
+el('son').onclick = () => { coupe = !coupe; voix.muted = coupe; musique.muted = coupe; el('son').classList.toggle('coupe', coupe); };
+if (sansSon) el('son').style.display = 'none';
 /* bouton plein écran (2026-12-15) : toute la page du film passe en plein écran ; un 2e clic en sort */
 const pleinEcran = () => document.fullscreenElement || document.webkitFullscreenElement;
 el('plein').onclick = () => { const d = document.documentElement;
