@@ -294,7 +294,9 @@ function va(f) {
   reperes.querySelectorAll('b').forEach(b => b.classList.toggle('ici', b._f === ici[0]));
 }
 /* MODE CLIENT (?client=1) : la page en ligne. Barre réduite : un bouton lecture et le curseur de temps, sans repères ni numéros d'image. */
-const CLIENT = q.get('client') === '1'; if (CLIENT) { document.body.classList.add('client'); bouton.textContent = 'Play'; }
+const CLIENT = q.get('client') === '1';
+const PETIT = q.has('zoom') ? q.get('zoom') === '1' : (CLIENT && (matchMedia('(pointer:coarse)').matches || innerWidth < 900));   // téléphone ou tablette (écran tactile) : version allégée
+ if (CLIENT) { document.body.classList.add('client'); bouton.textContent = 'Play'; }
 let sonParti = false;
 /* LA MUSIQUE (Romain, 2026-12-15) : « ambient chill downtempo », jouée telle quelle depuis le début ; sa note finale tombe à 2 min 04, comme la fin du film. Volume réglable par l'adresse : ?musique=0.2 (0 = sans musique). */
 /* Le niveau de la musique (5 %) est maintenant DANS le fichier (assets/son/musique_niveau_005.mp3) : un iPhone ne laisse pas une page régler le volume d'un son. ?musique=0 = sans musique ; ?musique=0.5 = encore deux fois moins fort (ordinateur seulement). */
@@ -335,9 +337,13 @@ addEventListener('keydown', e => {
 function cadre() {
   if (q.get('propre') === '1') { document.body.classList.add('propre'); scene.style.transform = ''; return; }
   const h = innerHeight - (CLIENT ? 52 : 112), s = Math.min(innerWidth / 1920, h / 1080);
+  /* SUR TÉLÉPHONE (2026-12-15) : le film est calculé directement à sa petite taille (propriété zoom) au lieu d'être calculé en 1920 x 1080 puis rétréci.
+     Rétréci, un iPhone garde chaque tuile et chaque halo en mémoire à la grande taille x 3 : à l'arrivée du téléphone et des halos la mémoire graphique sature et la page plante. */
+  if (PETIT) { scene.style.zoom = s; scene.style.transform = `translate(${(innerWidth - 1920 * s) / 2 / s}px,0px)`; return; }
+  scene.style.zoom = '';
   scene.style.transform = `translate(${(innerWidth - 1920 * s) / 2}px,${CLIENT ? 0 : (h - 1080 * s) / 2}px) scale(${s})`;   // en mode client l'image est calée en haut : aucun bord sombre autour
 }
 addEventListener('resize', cadre); cadre();
 va(q.has('t') ? +q.get('t') : 0);
-window.FILM = { C, cles, fond2, lumhaut, mots, va, dessine, K, tuiles, lance, arrete, get image() { return image; } };
+window.FILM = { petit: PETIT, C, cles, fond2, lumhaut, mots, va, dessine, K, tuiles, lance, arrete, get image() { return image; } };
 document.title = 'PRET ' + document.title;

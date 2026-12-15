@@ -16,7 +16,8 @@
   const VUES = [['exec', null], ['barriers', /top barriers/i], ['audience', /behavioural audience clusters/i], ['actions', null]];
   const P = [1, 2, 3, 4].map((n, i) => { const d = document.createElement('div');
     d.style.cssText = `position:absolute;left:${X0}px;top:${Y0}px;width:${L}px;height:${H}px;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 26px 50px -22px #0545543d,0 4px 12px -4px #0545541f;opacity:0`;
-    d.innerHTML = `<img src="assets/dashboard/page_${n}.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%"><iframe src="assets/dashboard/dashboard.html" title="" style="position:absolute;left:0;top:0;width:1600px;height:900px;border:0;zoom:${L / 1600};pointer-events:none"></iframe>`;
+    /* sur téléphone (FILM.petit) : pas de dashboard vivant, seulement son image fixe (quatre pages vivantes pèsent trop lourd en mémoire) */
+    d.innerHTML = `<img src="assets/dashboard/page_${n}.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%"><iframe ${FILM.petit ? '' : 'src="assets/dashboard/dashboard.html"'} title="" style="position:absolute;left:0;top:0;width:1600px;height:900px;border:0;zoom:${L / 1600};pointer-events:none"></iframe>`;
     pages.appendChild(d); const o = { im: d, ifr: d.querySelector('iframe'), t: [T18 + 20, T19, T20, T21][i], vue: VUES[i], joue: false, pret: false };
     o.ifr.addEventListener('load', () => { try { const doc = o.ifr.contentDocument, st = doc.createElement('style'); st.textContent = '#apphead::before{display:none!important}::-webkit-scrollbar{display:none}.reveal{animation:none!important;opacity:1!important;transform:none!important}'; doc.head.appendChild(st); o.pret = true; lance(o, 'prep'); } catch (e) { } });
     return o; });
