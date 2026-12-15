@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Tunnel de conversations</title>
+<!-- Planche « Now multiply » (V3, 2026-11-30, demande de Romain) : le client trouvait que les petites photos du tunnel ne
+     représentaient pas des conversations. Même tunnel que essai_liquide/spirale_ref.html (?nos=1 : même géométrie, mêmes
+     réglages, angle d'or), mais chaque vignette est une CARTE DE CONVERSATION dans le style de la vidéo AIER (étiquette
+     « User » ou « AI Experience Room », bulle blanche), avec la fine ligne violette de la nouvelle appli à la place des
+     pointillés. Cartes plus grandes que les photos, bords évanescents (masque radial), une seule police : Funnel Display.
+     Réglages : ?t=4 image figée, ?propre=1, ?fond=0 (transparent) ou ?fond=clair, ?nb=1600 (cartes tirées ; celles qui en recouvrent une autre sont retirées), ?chevauche=1 (sans ce tri), ?touche=0.04, ?max=760 (largeur maximale d'une carte à l'écran) ?etale=6 (étalement du tunnel), ?garde=430,170,
+     ?l=6 ?h=3.6 (taille d'une carte en unités, avant ?k), ?k=1.3 (agrandissement des cartes et de leur texte), ?op=0.85 (opacité générale),
+     ?incl=0.18 (inclinaison vers l'axe du tunnel). -->
+<style>
+@font-face { font-family: 'Funnel Display'; font-weight: 300 800; src: url(FunnelDisplay-latin.woff2) format('woff2'); }
+html, body { margin: 0; height: 100%; background: #fff; overflow: hidden; }
+#scene { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #fff; }
+#fond { position: absolute; inset: 0; width: 1920px; height: 1080px; object-fit: cover; opacity: .8; display: none; }
+#monde { position: absolute; inset: 0; perspective-origin: 50% 50%; transform-style: preserve-3d; }
+.carte { position: absolute; left: 0; top: 0; transform-origin: 0 0; box-sizing: border-box; padding: 1em 1.2em;
+  display: flex; flex-direction: column; gap: .6em; justify-content: center; font-size: 30px;
+  font-family: 'Funnel Display', sans-serif;
+  /* plus de bords ni de coins dégradés (Romain, 2026-11-30) */ }
+.carte.user { align-items: flex-end; } .carte.ai { align-items: flex-start; }
+.etiquette { display: flex; align-items: center; gap: .6em; font-size: 1em; font-weight: 400; color: #342975; }
+.etiquette.droite { justify-content: flex-end; }
+.ligne { width: 4.2em; height: .8em; display: block; flex: none; }
+.bulle { max-width: 100%; box-sizing: border-box; background: #ffffffd9; border-radius: .87em; padding: .8em 1em; font-size: 1em; font-weight: 300; line-height: 1.28; color: #17153b;
+  box-shadow: 0 .47em 1.33em #2b3a8c14; }
+.bulle b { font-weight: 400; color: #5b54e0; }
+</style>
+</head>
+<body>
+<div id="scene"><img id="fond" src="" alt=""><div id="monde"></div></div>
+<script>
+const q = new URLSearchParams(location.search), n = (k, d) => q.get(k) === null ? d : +q.get(k);
+if (q.get('fond') === '0') document.documentElement.style.background = document.body.style.background = document.getElementById('scene').style.background = 'transparent';
+if (q.get('fond') === 'clair') document.getElementById('fond').style.display = 'block';
+
+// la petite ligne de la voix ONDULE, comme la ligne violette de la nouvelle appli (Romain, 2026-11-30)
+// le dégradé est défini UNE fois dans une svg globale (une carte masquée emportait le dégradé avec elle)
+const ONDE = '<svg class="ligne" viewBox="0 0 126 24" fill="none"><path d="M2 12 C 10 12, 14 4, 22 4 S 34 20, 42 20 S 54 3, 63 3 S 76 21, 84 21 S 96 5, 104 5 S 116 12, 124 12" stroke="url(#onde_g)" stroke-width="2.6" stroke-linecap="round"/></svg>';
+document.body.insertAdjacentHTML('afterbegin', '<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="onde_g" x1="0" x2="1"><stop offset="0" stop-color="#5b54e0" stop-opacity="0"/><stop offset=".3" stop-color="#5b54e0"/><stop offset=".7" stop-color="#5b54e0"/><stop offset="1" stop-color="#5b54e0" stop-opacity="0"/></linearGradient></defs></svg>');
+// conversations propres au Qatar, comme sur visitqatar.com (Romain, 2026-11-30)
+const MSG = [
+  ['user', "Is Souq Waqif worth an evening visit?"],
+  ['ai', "<b>Absolutely.</b> Go after sunset, when the lanes come alive."],
+  ['user', "How do we get to the Inland Sea?"],
+  ['ai', "By 4x4 from Doha, across the dunes."],
+  ['user', "What’s on at the National Museum of Qatar?"],
+  ['ai', "<b>Got it!</b> Here are this week’s exhibitions and tours."],
+  ['user', "Can we kayak in the mangroves?"],
+  ['ai', "<b>Yes!</b> Purple Island is perfect for a morning paddle."],
+  ['user', "Best view of the Doha skyline?"],
+  ['ai', "A dhow cruise along the Corniche at sunset."],
+  ['user', "I have a stopover in Doha. What can I do?"],
+  ['ai', "<b>Plenty.</b> Here’s a plan that fits your layover."],
+  ['user', "Where can we try machboos?"],
+  ['ai', "Three local spots near Souq Waqif. Want the map?"],
+  ['user', "Is the Doha Metro easy to use?"],
+  ['ai', "Very. It links the airport, the city and Lusail."],
+  ['user', "Things to do with kids in Doha?"],
+  ['ai', "Desert safari, Katara Beach and the 3-2-1 Museum."],
+  ['user', "When is the best time to visit Qatar?"],
+  ['ai', "<b>Great question.</b> November to March: warm days, cool desert evenings."],
+  ['user', "Can we see Al Zubarah Fort on a day trip?"],
+  ['ai', "Yes, it’s an easy drive north of Doha."],
+  ['user', "Where should we stay near the beach?"],
+  ['ai', "The Pearl or Lusail. Here are a few options."],
+  ['user', "Any events at Katara this month?"],
+  ['ai', "<b>Three this week.</b> Want me to save one?"],
+  ['user', "What should I wear to visit the souqs?"],
+  ['ai', "Light layers that cover shoulders and knees."],
+  ['user', "Can I try sandboarding?"],
+  ['ai', "<b>Yes!</b> The dunes near Sealine are ideal."],
+  ['user', "Is the Museum of Islamic Art worth it?"],
+  ['ai', "A must. Stay for the view of the bay."],
+  ['user', "How far is Banana Island from Doha?"],
+  ['ai', "A short boat ride. I can book the transfer."],
+  ['user', "Is the Corniche nice for an early run?"],
+  ['ai', "Perfect at sunrise, all along the bay."],
+];
+
+// ——— même géométrie que spirale_ref.html (?nos=1) ———
+const NB = n('nb', 170), LARG = 5.2, HAUT = 3.8, VIDE = 2, ETALE = n('etale', 6), ECRASE = .9, PROF = 72, VITESSE_Z = 3.6, CHAMP = 55;
+const K = n('k', 1.96), CL = n('l', 6.6) * K, CH = n('h', 3.4) * K, OPA = n('op', .72);
+const GARDE = q.get('garde') ? q.get('garde').split(',').map(Number) : [430, 170];
+const borne = (x, a, b) => x < a ? a : x > b ? b : x, fr = x => x - Math.floor(x);
+const P = 540 / Math.tan(CHAMP * Math.PI / 360), S = 100;
+const monde = document.getElementById('monde'); monde.style.perspective = P + 'px';
+const R0 = LARG * VIDE, R1 = R0 + LARG * ETALE;
+const V = [];
+for (let e = 0; e < NB; e++) {
+  // chaque carte = un échange : la question (User) puis la réponse (AI Experience Room) (Romain, 2026-11-30)
+  // retour aux cartes d'UNE phrase, tantôt User tantôt AI Experience Room, mais beaucoup plus (Romain, 2026-11-30 :
+  // « on essaye de dire qu'il y a des milliers de conversations »)
+  const [qui, txt] = MSG[Math.floor(fr(e * .41421356 + .2) * MSG.length)];
+  const ang = fr(e * .6180339887 + .13) * 2 * Math.PI, ray = R0 + Math.sqrt(fr(e * .7548776662 + .41)) * (R1 - R0);
+  const x = Math.cos(ang) * ray, y = Math.sin(ang) * ray * ECRASE;
+  const d = Math.hypot(x, y) || 1, ox = -x / d, oy = -y / d;
+  // Couchées sur la paroi (comme les photos), les cartes se voyaient par la tranche et le texte était illisible.
+  // Elles sont donc FACE À NOUS, aux mêmes places du tunnel, avec une légère inclinaison vers l'axe (?incl=0.35) pour
+  // garder l'impression de paroi ; elles avancent vers nous comme les photos.
+  const INCL = n('incl', 0), c = Math.cos(INCL), s = Math.sin(INCL);
+  // rotation autour de l'axe tangent : la carte penche son bord extérieur vers le fond
+  const tx_ = -oy, ty_ = -ox;    // tangente dans le repère CSS (y vers le bas)
+  const rx = [ox, -oy];          // direction vers l'axe, repère CSS
+  const X = [tx_, ty_, 0], Y = [-(rx[0]) * 0 + 0, 0, 0];
+  const nrm = [rx[0] * s, rx[1] * s, c];             // normale penchée vers l'axe
+  const Yc = [nrm[1] * X[2] - nrm[2] * X[1], nrm[2] * X[0] - nrm[0] * X[2], nrm[0] * X[1] - nrm[1] * X[0]];
+  const Z = nrm;
+  Y[0] = Yc[0]; Y[1] = Yc[1]; Y[2] = Yc[2];
+  // le texte doit rester droit à l'écran : on garde X horizontal si la carte est en haut ou en bas, sinon on prend
+  // une base fixe (X vers la droite) et on penche seulement en profondeur
+  if (n('droit', 1)) { X[0] = 1; X[1] = 0; X[2] = 0; const ny = [0, rx[1] * s, c]; const L = Math.hypot(...ny);
+    Z[0] = 0; Z[1] = ny[1] / L; Z[2] = ny[2] / L; Y[0] = 0; Y[1] = Z[2]; Y[2] = -Z[1]; }
+  const w = CL * S, h = CH * S;
+  const el = document.createElement('div'); el.className = 'carte ' + qui; el.style.width = w + 'px'; el.style.height = h + 'px'; el.style.fontSize = (30 * K) + 'px';
+  el.innerHTML = qui === 'user'
+    ? '<div class="etiquette droite">' + ONDE + 'User</div><div class="bulle">' + txt + '</div>'
+    : '<div class="etiquette">AI Experience Room' + ONDE + '</div><div class="bulle">' + txt + '</div>';
+  monde.appendChild(el);
+  V.push({ el, x, y, z0: -PROF * ((e + .5) / NB), X, Y, Z, w, h });
+}
+function dessine(t) {
+  for (const v of V) {
+    let z = v.z0 + VITESSE_Z * t; z = ((z - 4) % (PROF + 4) + (PROF + 4)) % (PROF + 4) - (PROF + 4) + 4;
+    if (z < -PROF) { v.el.style.opacity = 0; continue; }
+    const cx = 960 + v.x * S, cy = 540 - v.y * S, cz = P + z * S;
+    const tx = cx - v.X[0] * v.w / 2 - v.Y[0] * v.h / 2, ty = cy - v.X[1] * v.w / 2 - v.Y[1] * v.h / 2, tz = cz - v.X[2] * v.w / 2 - v.Y[2] * v.h / 2;
+    v.el.style.transform = `matrix3d(${v.X[0]},${v.X[1]},${v.X[2]},0,${v.Y[0]},${v.Y[1]},${v.Y[2]},0,${v.Z[0]},${v.Z[1]},${v.Z[2]},0,${tx},${ty},${tz},1)`;
+    let op = borne((z + PROF) / (PROF * .35), 0, 1) * borne((4 - z) / 6, 0, 1);
+    const f = P / (P - cz), sx = Math.abs((cx - 960) * f), sy = Math.abs((cy - 540) * f), demi = Math.max(v.w, v.h) * f * .5;
+    const dd = Math.max((sx - demi) / GARDE[0], (sy - demi) / GARDE[1]); op *= borne((dd - 1) / .18, 0, 1);
+    v.el.style.opacity = (op * OPA).toFixed(3);
+    v.op = op; v.T = [tx, ty, tz];
+  }
+  // PAS DE CARTES LES UNES SUR LES AUTRES (Romain, 2026-11-30) : on projette à l'écran la partie visible de chaque carte
+  // (étiquette + bulle), on place d'abord les plus proches (les plus grandes), et on retire toute carte qui en recouvre
+  // une déjà placée ; puis elles sont détachées : ?ecart=40 px au moins entre deux cartes (?touche=0 : part de recouvrement tolérée ; ?max=1300 : largeur maximale d'une carte à l'écran).
+  if (!n('chevauche', 0)) {
+    const TOL = n('touche', 0), GAP = n('ecart', 40), proj = (p) => { const f = P / (P - p[2]); return [960 + (p[0] - 960) * f, 540 + (p[1] - 540) * f]; };
+    const R = [];
+    for (const v of V) {
+      v.el.style.display = '';
+      if (!(v.op > .02)) { v.el.style.display = 'none'; continue; }
+      let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+      for (const c of v.el.children) { x0 = Math.min(x0, c.offsetLeft); y0 = Math.min(y0, c.offsetTop); x1 = Math.max(x1, c.offsetLeft + c.offsetWidth); y1 = Math.max(y1, c.offsetTop + c.offsetHeight); }
+      let a = 1e9, b = 1e9, cc = -1e9, d = -1e9;
+      for (const [u, w] of [[x0, y0], [x1, y0], [x0, y1], [x1, y1]]) {
+        const p = proj([v.T[0] + v.X[0] * u + v.Y[0] * w, v.T[1] + v.X[1] * u + v.Y[1] * w, v.T[2] + v.X[2] * u + v.Y[2] * w]);
+        a = Math.min(a, p[0]); b = Math.min(b, p[1]); cc = Math.max(cc, p[0]); d = Math.max(d, p[1]); }
+      // trop près (plus large que ?max=760 px à l'écran) : on ne la garde pas, elle mangerait tout le cadre
+      if (cc - a > n('max', 1300) || !isFinite(cc)) { v.el.style.display = 'none'; continue; }
+      // seule compte la partie dans le cadre
+      a = Math.max(a, 0); b = Math.max(b, 0); cc = Math.min(cc, 1920); d = Math.min(d, 1080);
+      R.push({ v, r: [a, b, cc, d], aire: Math.max(1, (cc - a) * (d - b)) });
+    }
+    R.sort((m, k) => k.aire - m.aire);
+    const gardees = [];
+    // une carte posée À LA MAIN au milieu, sous le compteur (Romain, 2026-11-30 : « mets-en une ici au milieu ») :
+    // ?milieu=960,880 (centre à l'écran, px) ; ?milieu_k=0.55 (taille par rapport à une carte proche) ; ?milieu=0 pour l'enlever
+    if (q.get('milieu') !== '0') {
+      const [mx, my] = (q.get('milieu') || '960,880').split(',').map(Number), mk = n('milieu_k', .55);
+      const el = document.createElement('div'); el.className = 'carte user'; el.style.fontSize = (30 * K * mk) + 'px';
+      el.style.width = (CL * S * mk) + 'px'; el.style.height = 'auto'; el.style.opacity = n('milieu_op', .55);
+      el.innerHTML = '<div class="etiquette droite">' + ONDE + 'User</div><div class="bulle">' + (q.get('milieu_txt') || 'Is Souq Waqif worth an evening visit?') + '</div>';
+      document.getElementById('scene').appendChild(el);
+      let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+      for (const c of el.children) { x0 = Math.min(x0, c.offsetLeft); y0 = Math.min(y0, c.offsetTop); x1 = Math.max(x1, c.offsetLeft + c.offsetWidth); y1 = Math.max(y1, c.offsetTop + c.offsetHeight); }
+      const L = mx - (x0 + x1) / 2, T = my - (y0 + y1) / 2; el.style.transform = `translate(${L}px, ${T}px)`;
+      gardees.push({ r: [L + x0, T + y0, L + x1, T + y1], aire: (x1 - x0) * (y1 - y0), fixe: true });
+    }
+    const DEJA = new Set(gardees.length ? [document.querySelector('#scene > .carte').textContent] : []);
+    for (const it of R) {
+      const [a, b, c, d] = it.r;
+      if (c <= a || d <= b) { it.v.el.style.display = 'none'; continue; }
+      // DÉTACHÉES les unes des autres (Romain, 2026-11-30) : au moins ?ecart=40 px entre deux cartes
+      const gene = gardees.some(g => { const ix = Math.min(c + GAP, g.r[2]) - Math.max(a - GAP, g.r[0]), iy = Math.min(d + GAP, g.r[3]) - Math.max(b - GAP, g.r[1]);
+        return ix > 0 && iy > 0 && ix * iy > TOL * Math.min(it.aire, g.aire); });
+      // jamais deux fois la même phrase sur la planche
+      const txt = it.v.el.textContent;
+      if (gene || DEJA.has(txt)) it.v.el.style.display = 'none'; else { gardees.push(it); DEJA.add(txt); }
+    }
+    // les cartes écartées sont RETIRÉES de la page (cachées, elles alourdissaient le rendu : l'image sortait avec des
+    // carrés pas encore dessinés)
+    if (!n('garder_dom', 0)) for (const v of V) if (v.el.style.display === 'none') v.el.remove();
+    window.NB_GARDEES = gardees.length; document.title = "gardees " + gardees.length + " sur " + R.length;
+  }
+}
+// ?theme=vq (2026-12-01) : police et couleurs du design system Visit Qatar (textes sarcelle depuis le passage au vert, encre gray-900, ligne de voix en sarcelle claire #308195 = la teinte claire de la couleur principale, étiquettes en vert foncé #054554 (Romain, 2026-12-01))
+if (q.get('theme') === 'vq') {
+  document.head.insertAdjacentHTML('beforeend', `<style>@font-face{font-family:'VisitQatar';font-weight:400;src:url(../VisitQatar-Regular.woff2) format('woff2')}
+  .carte{font-family:'VisitQatar',Futura,'Trebuchet MS',sans-serif}.etiquette{color:#054554}.bulle{color:#1a1919;font-weight:400;box-shadow:0 .47em 1.33em #4d1e0014}.bulle b{color:#00627b}</style>`);
+  document.querySelectorAll('stop').forEach(st => { if ((st.getAttribute('stop-color') || '').toLowerCase() === '#5b54e0') st.setAttribute('stop-color', '#308195'); });
+}
+Promise.all([document.fonts.load("300 30px 'Funnel Display'"), document.fonts.load("400 30px 'VisitQatar'")]).then(() => { dessine(n('t', 4)); if (q.get('theme') === 'vq') document.querySelectorAll('[stroke="#5b54e0"]').forEach(e => e.setAttribute('stroke', '#308195')); });
+/* (film Visit Qatar) les petites lignes « User » / « AI Experience Room » ondulent comme la ligne de voix du téléphone : 3,2 s d'onde, 1 s posée */
+window.ondule = T => { document.querySelectorAll('svg.ligne path').forEach((p, k) => { const env = .72 + .28 * Math.sin(T * 1.9 + k * 1.3); let d = '';   /* elle bouge TOUT LE TEMPS, sans pause (une ligne parfaitement plate disparaît : son dégradé n'a plus de hauteur) */
+  for (let i = 0; i <= 20; i++) { const u = i / 20, y = 12 + env * 8.5 * Math.sin(Math.PI * u) * (Math.sin(u * 15 + T * 9 + k) * .65 + Math.sin(u * 27 - T * 6.5 + k * 2) * .35); d += (i ? ' L' : 'M') + (2 + u * 122).toFixed(1) + ' ' + y.toFixed(2); }
+  p.setAttribute('d', d); }); };
+</script>
+</body>
+</html>

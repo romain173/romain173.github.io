@@ -1,0 +1,147 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<title>Visit Qatar Experience — Animation</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<!-- Film animé du storyboard V7, joué dans la page (pas de MP4). 24 images par seconde, clés sur images entières.
+     Courbes de Romain : ../references/AE_AIER_ADD_ON/COURBES_ROMAIN.md et ../references/AE_AIER_FLAGSHIP/COURBES_ROMAIN_FLAGSHIP.md
+     Adresse : ?t=<image> (arrêt sur image), ?propre=1 (sans la barre), ?muet=1 -->
+<style>
+@font-face{font-family:VQ;src:url("assets/VisitQatar-Regular.woff2")}
+html,body{margin:0;height:100%;background:#0f1416;overflow:hidden;font-family:VQ,Arial,sans-serif}
+#scene{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:#faf8f4}
+.fond{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#lumhaut{position:absolute;inset:0;background:radial-gradient(ellipse 760px 560px at 50% -150px,#fff 0%,#ffffffd0 38%,#fff0 100%)}
+#cadre{position:absolute;inset:0;perspective:5200px}
+#plan{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
+.t{position:absolute;box-sizing:border-box;border-radius:46px;background:linear-gradient(150deg,#ffffff 0%,#faf8f4 55%,#eef5f7 100%);border:2.5px solid #ffffffe6;box-shadow:14px 30px 46px -12px #05455433,4px 8px 12px -4px #0545541f;display:flex;flex-direction:column;padding:22px;gap:18px;backface-visibility:hidden}
+.g{flex:0 0 290px;display:flex;flex-direction:column;justify-content:flex-start;padding:12px 6px 0 12px;box-sizing:border-box}
+.g svg{width:124px;height:124px;margin-bottom:18px;flex:0 0 auto}
+.g h3{margin:auto 0;font:400 40px/1.08 VQ,Arial,sans-serif;letter-spacing:.8px;text-transform:uppercase;color:#00627b}
+.g h3 .clair{color:#308195}
+.ph{flex:1;border-radius:28px;overflow:hidden;background:linear-gradient(160deg,#c1dde5 0%,#d3e7ed 45%,#f3ece4 100%);position:relative}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.blanc{position:absolute;inset:0;border-radius:inherit;background:#fff;opacity:0;pointer-events:none}
+#logo{position:absolute;width:620px;left:-310px;top:-181px}
+/* la tuile cliquée : l'en-tête et la photo sont posés à la main, pour que l'en-tête sorte par le haut et que la photo prenne toute la tuile */
+#social{display:block;padding:0;overflow:hidden}
+#social .g{position:absolute;left:22px;right:22px;top:22px;height:290px}
+#social .ph{position:absolute}
+.po{position:absolute;left:0;right:0;display:flex;align-items:center;gap:14px;padding:18px 20px;color:#fff;font:400 27px VQ,Arial,sans-serif;letter-spacing:.3px;text-shadow:0 1px 6px #0006}
+.po.h{top:0;background:linear-gradient(#0000002e,#0000)}
+.po.b{bottom:0;gap:18px;background:linear-gradient(#0000,#0000002e)}
+.po .av{width:60px;height:60px;border-radius:50%;background:#00627b;border:2px solid #ffffffd9;display:flex;align-items:center;justify-content:center;box-sizing:border-box;flex:0 0 auto}
+.po .av img{position:static;width:78%;height:auto;object-fit:contain}
+.po svg{width:44px;height:44px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 4px #0005)}
+#curseur{position:absolute;width:0;height:0;transform-origin:0 0}
+#curseur svg{position:absolute;width:125px;height:125px;left:-26px;top:-15.6px;overflow:visible;filter:drop-shadow(0 7px 8px #05455455)}
+#tel{position:absolute;width:378px;height:820px;left:-189px;top:-410px;transform-style:preserve-3d}
+#tel b{position:absolute;inset:-8px;border-radius:44px;background:#18181b}
+#tel img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:36px;box-shadow:0 0 0 8px #18181b,0 0 0 9px #ffffff1f}
+#ombre{position:absolute;width:394px;height:836px;left:-197px;top:-418px;border-radius:44px;background:#054554;filter:blur(34px)}
+.lueur{position:absolute;background:#fff}
+#mots p{position:absolute;margin:0;top:483px;height:114px;font:400 108px/114px VQ,Arial,sans-serif;white-space:nowrap}
+#mots span{display:inline-block}
+#barre{position:fixed;left:0;right:0;bottom:0;height:112px;background:#161c1f;color:#cfe3e8;display:flex;flex-wrap:wrap;align-items:center;align-content:flex-start;gap:0 14px;padding:6px 16px 0;font:14px/1 -apple-system,Helvetica,Arial,sans-serif;box-sizing:border-box}
+#barre button{background:#308195;color:#fff;border:0;border-radius:8px;height:34px;min-width:74px;font:inherit;cursor:pointer}
+#piste{order:9;flex:0 0 100%;position:relative;height:70px}
+#piste input[type=range]{position:absolute;left:0;right:0;top:12px;width:100%;margin:0;accent-color:#308195}
+#reperes{position:absolute;left:8px;right:8px;top:0;bottom:0;pointer-events:none}
+#reperes i{position:absolute;top:6px;height:34px;width:2px;margin-left:-1px;background:#e8a13a;border-radius:1px}
+#reperes b{position:absolute;top:46px;font:600 13px/1 -apple-system,Helvetica,Arial,sans-serif;color:#e8a13a;padding:4px 6px 4px 5px;cursor:pointer;pointer-events:auto;white-space:nowrap;border-left:2px solid #e8a13a;margin-left:-1px}
+#reperes b:hover{color:#fff}
+#reperes b.ici{color:#161c1f;background:#e8a13a}
+#barre .n{min-width:210px;font-variant-numeric:tabular-nums;font-size:16px;color:#fff}
+#barre .p{min-width:230px;color:#8fb7c1}
+body.propre #barre{display:none}
+body.client #barre{height:52px;flex-wrap:nowrap;align-content:center;padding:0 14px;gap:14px}
+body.client #piste{order:0;flex:1 1 auto;height:20px}
+body.client #piste input[type=range]{top:2px}
+body.client #reperes,body.client #barre .n,body.client #barre .p{display:none}
+
+/* ---------- SUITE : planches 9 à 17 (film9.js) ---------- */
+@font-face{font-family:VisitQatar;font-weight:300;size-adjust:113%;src:url(assets/polices/VisitQatar-Light.woff2)}
+@font-face{font-family:VisitQatar;font-weight:400;size-adjust:113%;src:url(assets/polices/VisitQatar-Regular.woff2)}
+@font-face{font-family:VisitQatar;font-weight:500;size-adjust:113%;src:url(assets/polices/VisitQatar-Medium.woff2)}
+@font-face{font-family:VisitQatar;font-weight:600 900;size-adjust:113%;src:url(assets/polices/VisitQatar-Bold.woff2)}
+#tunnel{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;opacity:0;visibility:hidden;background:transparent}
+#onde{position:absolute;left:0;bottom:0;opacity:0}
+#mots2,#suite{position:absolute;inset:0;visibility:hidden}
+.m2{position:absolute;margin:0;font:400 108px/1.05 VQ,Arial,sans-serif;letter-spacing:-1px;white-space:nowrap}
+.m2 div{display:block}
+.m2 span{display:inline-block;opacity:0}
+#boite{position:absolute;left:0;top:0;width:900px;height:1040px;perspective:2400px;display:flex;align-items:center;justify-content:center;transform-origin:450px 520px}
+#t2{position:relative;width:396px;height:838px;transform-style:preserve-3d}
+#t2 .c{position:absolute;inset:0;border-radius:45px}
+#t2 .s{position:absolute;inset:0;border-radius:45px;background:rgba(5,69,84,.22);filter:blur(38px);transform:translateZ(-90px) translate(46px,44px)}
+#t2 .f{position:absolute;inset:0;box-sizing:border-box;padding:8px;border:1px solid rgba(255,255,255,.12);border-radius:45px;background:#18181b}
+#t2 .f img{position:absolute;left:8px;top:8px;width:378px;height:820px;object-fit:cover;border-radius:36px}
+#t2 .feed{position:absolute;left:8px;top:8px;width:378px;height:820px;overflow:hidden;border-radius:36px;opacity:0}
+#t2 .feed div{position:absolute;left:0;top:0;width:378px}
+#t2 .feed div img{position:static;display:block;width:378px;height:820px;border-radius:0}
+#t2 .feed i{position:absolute;border-radius:50%}
+#t2 .feed .ptA{left:352.75px;top:267.75px;width:8px;height:8px;background:#308195}
+#t2 .feed .pt0{left:354.75px;top:269.75px;width:4px;height:4px;background:#fff;opacity:0}
+#t2 .feed .chrome{position:absolute;left:0;top:0;width:378px;height:820px;border-radius:0}
+#t2 .dit{position:absolute;left:42px;top:176.1px;width:310px;margin:0;font:300 16px/27.52px VisitQatar,system-ui,sans-serif;letter-spacing:.24px;color:rgba(255,255,255,.9);opacity:0}
+#t2 .dit span{opacity:0}
+#t2 .ligne{position:absolute;opacity:0;overflow:visible}
+#t2 .carte{position:absolute;width:346px;height:252px;box-sizing:border-box;padding:19px;border-radius:24px;background:#fff;font-family:VisitQatar,system-ui,sans-serif;color:#1f1f1f;box-shadow:0 30px 70px rgba(5,69,84,.30)}
+#t2 .carte h2{margin:0;font-size:15px;line-height:18px;font-weight:600;letter-spacing:-.15px}
+#t2 .carte p{margin:8px 0 0;font-size:11px;line-height:17.05px}
+#t2 .carte .b{display:flex;gap:8px;margin-top:16px}
+#t2 .carte .o{box-sizing:border-box;height:35px;border-radius:999px;border:1px solid rgba(24,24,27,.9);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;color:rgba(24,24,27,.9)}
+#t2 .carte .o.a{background:#308195;border-color:#308195;color:#fafafa}
+#t2 .carte .l{display:flex;align-items:center;gap:11px;margin-top:16px;font-size:11px;line-height:16.5px}
+#t2 .carte .l i{box-sizing:border-box;width:21px;height:21px;border-radius:999px;border:1.5px solid rgba(24,24,27,.35)}
+#t2 .carte .l i.ok{border-color:#308195;background:#308195 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.5 6.3l2.4 2.4 4.6-5' stroke='%23fff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/11px no-repeat}
+#t2 .pa{position:absolute;height:40px;box-sizing:border-box;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(24,24,27,.80);box-shadow:0 18px 40px rgba(5,69,84,.28);display:flex;align-items:center;padding:0 12px;gap:10px;font-family:VisitQatar,system-ui,sans-serif;font-size:9.5px;font-weight:600;letter-spacing:.57px;text-transform:uppercase;color:#fafafa;white-space:nowrap}
+#t2 .pa i{flex:none;width:17px;height:17px;box-sizing:border-box;border-radius:999px;border:2px solid rgba(255,255,255,.75);display:flex;align-items:center;justify-content:center}
+#t2 .pa b{width:7px;height:7px;border-radius:999px;background:#308195}
+#t2 .rc{position:absolute;width:326px;height:82px;box-sizing:border-box;border-radius:20px;border:1px solid rgba(250,250,250,.16);background:rgba(24,24,27,.86);box-shadow:0 26px 34px -18px rgba(5,69,84,.40);font-family:VisitQatar,system-ui,sans-serif}
+#t2 .rc img{position:absolute;left:12px;top:12px;width:56px;height:56px;border-radius:12px;object-fit:cover}
+#t2 .rc div{position:absolute;left:83px;top:0;width:203px;height:80px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+#t2 .rc small{font-size:8.5px;line-height:10.625px;font-weight:600;letter-spacing:1.7px;text-transform:uppercase;color:#c1dde5}
+#t2 .rc b{font-size:13.5px;line-height:16.875px;font-weight:500;letter-spacing:.0675px;color:#fafafa}
+#t2 .rc svg{position:absolute;left:301px;top:34.5px}
+#t2 .plan{position:absolute;width:334px;height:705.2px}
+#t2 .plan .fd{position:absolute;left:0;top:0;width:334px;height:705.2px;border-radius:26px;background:#fff;overflow:hidden}
+#t2 .plan img{position:absolute;left:0;top:0;width:334px;border-radius:26px}
+#t2 .plan .ch{position:absolute;left:25px;width:284px;height:42px;box-sizing:border-box;padding-left:12px;border-radius:9px;background:#fbfafa;font:400 14px/42px VisitQatar,sans-serif;color:#1c1712;white-space:nowrap;opacity:0}
+#t2 .plan .ec{position:absolute;height:50px;border-radius:12px;background:#fff;opacity:0}
+#t2 .carte,#t2 .pa,#t2 .rc,#t2 .plan{visibility:hidden}
+#odo{position:absolute;left:360px;top:392px;width:1200px;height:227px;display:flex;justify-content:center;font:400 216px/227px VQ,Arial,sans-serif;color:#054554;visibility:hidden}
+#odo span{display:inline-block;width:.56em;text-align:center;opacity:0}
+#odo span.v{width:.28em}
+#t2 .pointe{position:absolute;left:0;top:0;width:0;height:0;opacity:0}
+#t2 .pointe svg{position:absolute;width:46px;height:46px;left:-9.6px;top:-5.8px;overflow:visible;filter:drop-shadow(0 3px 4px #05455466)}
+#t2 .eclat{position:absolute;background:#fff;opacity:0}
+#odo .roule{height:227px;overflow:hidden}
+#conv{position:absolute;left:360px;top:614px;width:1200px;margin:0;font:400 108px/114px VQ,Arial,sans-serif;letter-spacing:-1px;text-align:center;color:#00627b;visibility:hidden}
+#titre17{position:absolute;left:260px;top:414px;width:1400px;margin:0;font:400 120px/1.05 VQ,Arial,sans-serif;letter-spacing:-1px;text-align:center}
+#titre17 span{display:block;opacity:0}
+</style>
+<div id="scene">
+  <img class="fond" id="fond1" src="assets/fond_VQ.png" alt="">
+  <img class="fond" id="fond2" src="assets/fond_VQ_retourne.png" alt="">
+  <div id="lumhaut"></div>
+  <div id="cadre"><div id="plan"></div></div>
+  <div id="mots">
+    <p style="left:51px;width:500px;text-align:right;color:#308195"><span>One</span> <span>tap,</span></p>
+    <p style="left:1250px;width:600px;text-align:center;color:#00627b"><span>they’re</span> <span>in.</span></p>
+  </div>
+  <iframe id="tunnel" src="assets/tunnel/index.html?fond=0&theme=vq&chevauche=1&nb=90&op=1&milieu=0&t=4&v=3" title=""></iframe>
+  <svg id="onde" width="1920" height="500" viewBox="0 0 1920 500" fill="none"><defs><filter id="flou" x="-15%" y="-250%" width="130%" height="600%"><feGaussianBlur stdDeviation="33"/></filter></defs><path filter="url(#flou)" opacity="0.6" stroke="#308195" stroke-width="60" stroke-linecap="round" stroke-linejoin="round" d="M-60 250 L1980 250"/></svg>
+  <div id="mots2"></div>
+  <div id="odo"></div>
+  <p id="conv">Conversations</p>
+  <p id="titre17"><span style="color:#00627b">Conversational</span><span style="color:#054554">intelligence</span></p>
+  <div id="suite"><div id="boite"><div id="t2"><div class="s"></div><div class="f"></div></div></div></div>
+</div>
+<div id="barre"><button id="jouer">Lecture</button><div id="piste"><input id="temps" type="range" min="0" max="3054" value="0" step="1"><div id="reperes"></div></div><span class="n" id="compteur"></span><span class="p" id="planche"></span></div>
+<audio id="voix" src="assets/son/voix_air_v20.mp3" preload="auto"></audio>
+<audio id="musique" src="assets/son/musique_ambient_chill_downtempo.mp3" preload="auto"></audio>
+<script src="tuiles_data.js?v=20261215v"></script>
+<script src="film.js?v=20261215v"></script>
+<script src="film9.js?v=20261215v"></script>
+<script src="film18.js?v=20261215v"></script>
+</html>

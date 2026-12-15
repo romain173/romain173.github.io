@@ -1,0 +1,102 @@
+/* Film Visit Qatar — FIN : planches 18 à 24 du storyboard V7 (le dashboard, le logo, Cinco).
+   Le téléphone REVIENT en glissant par la droite ; les pages du dashboard arrivent par la gauche, chacune recouvre la précédente ;
+   à la fin elles font un éventail puis partent dans le téléphone, vers la droite ; le logo Visit Qatar arrive de bas en haut ; puis le logo Cinco.
+   Ici tous les temps sont en IMAGES DU FILM (pauses comprises) ; V(s) = image du film pour la seconde s de la voix d'origine. */
+(function () {
+  const C = FILM.C, cles = FILM.cles, borne = (x, a, b) => Math.max(a, Math.min(b, x));
+  const I = SUITE_INFO, V = s => I.externe(48 + s * 24), $ = id => document.getElementById(id), scene = $('scene');
+  const T18 = Math.round(V(68.24)), T19 = Math.round(V(73.14)), T20 = Math.round(V(76.70)), T21 = Math.round(V(79.10)),
+        T22 = Math.round(V(82.89)) - 26,   /* à « next » l'éventail est fait ; 12 images ; les pages rentrent dans le téléphone */ T23 = Math.round(V(83.34)), T24 = Math.round(V(85.42)), TFIN = Math.round(V(90.12));
+
+  /* les quatre pages du dashboard : même place et même taille que sur les planches (carte de 1322 px, marge gauche 60) */
+  const L = 1456, H = 819, X0 = 40, Y0 = 130, XT = 1618;   /* (Romain, 2026-12-15) dashboards agrandis de 10 % : la marge de droite passe sous le téléphone */ //                 // XT : centre du téléphone, à droite au bord du cadre
+  const pages = document.createElement('div'); pages.id = 'pages'; pages.style.cssText = 'position:absolute;inset:0;visibility:hidden;transform-style:preserve-3d';
+  pages.style.perspective = '2400px'; pages.style.perspectiveOrigin = '714px 540px';
+  /* chaque page = le VRAI dashboard de Cinco, vivant (il s'anime tout seul : jauge qui monte, barres qui avancent, chiffres qui comptent) ; dessous, la capture fixe en secours */
+  const VUES = [['exec', null], ['barriers', /top barriers/i], ['audience', /behavioural audience clusters/i], ['actions', null]];
+  const P = [1, 2, 3, 4].map((n, i) => { const d = document.createElement('div');
+    d.style.cssText = `position:absolute;left:${X0}px;top:${Y0}px;width:${L}px;height:${H}px;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 26px 50px -22px #0545543d,0 4px 12px -4px #0545541f;opacity:0`;
+    d.innerHTML = `<img src="assets/dashboard/page_${n}.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%"><iframe src="assets/dashboard/dashboard.html" title="" style="position:absolute;left:0;top:0;width:1600px;height:900px;border:0;zoom:${L / 1600};pointer-events:none"></iframe>`;
+    pages.appendChild(d); const o = { im: d, ifr: d.querySelector('iframe'), t: [T18 + 20, T19, T20, T21][i], vue: VUES[i], joue: false, pret: false };
+    o.ifr.addEventListener('load', () => { try { const doc = o.ifr.contentDocument, st = doc.createElement('style'); st.textContent = '#apphead::before{display:none!important}::-webkit-scrollbar{display:none}.reveal{animation:none!important;opacity:1!important;transform:none!important}'; doc.head.appendChild(st); o.pret = true; lance(o, 'prep'); } catch (e) { } });
+    return o; });
+  /* (re)lance la page : on change de vue pour que le dashboard rejoue ses animations, puis on va à la partie voulue */
+  function lance(o, phase) { if (!o.pret) return; try { const w = o.ifr.contentWindow, doc = o.ifr.contentDocument, clic = v => { const b = doc.querySelector(`[data-view="${v}"]`); b && b.click(); };
+      const exec = o.vue[0] === 'exec';
+      w.__LENT = exec ? 4.2 : 0; w.__LENT_MS = exec ? 4200 : 0;   // planche 18 : le 51 et sa jauge montent pendant toute la planche
+      const carte = () => { const e = o.vue[1] && [...doc.querySelectorAll('h3')].find(x => o.vue[1].test(x.textContent)); return e && (e.closest('.card') || e.parentElement.parentElement); };
+      const va = () => { const c = carte(); if (c) c.scrollIntoView({ block: 'center', behavior: 'instant' }); else if (!o.vue[1]) { const m = doc.querySelector('main') || doc.scrollingElement; m && (m.scrollTop = 0); } };
+      const ouvre = () => { clic(o.vue[0] === 'web' ? 'exec' : 'web'); clic(o.vue[0]); setTimeout(va, 60); setTimeout(va, 400); };
+      if (exec) { if (phase === 'joue') ouvre(); return; }   // planche 18 : le dashboard joue ses propres animations à l'arrivée
+      /* un nombre qui se charge : il est mis à 0, et la fonction rendue le fait monter jusqu'à sa valeur */
+      const nombres = r => [...r.querySelectorAll('*')].filter(x => x.children.length === 0 && /^[\d,.]+%?$/.test((x.dataset.but || x.textContent).trim()) && !/^0\d$/.test((x.dataset.but || x.textContent).trim()) && ((x.dataset.but || x.textContent).includes('%') || parseFloat((x.dataset.but || x.textContent).replace(/,/g, '')) >= 10));
+      const compte = (el, dur) => { if (!el.dataset.but) el.dataset.but = el.textContent.trim(); const m = el.dataset.but.match(/^([\d,.]+)(%?|\s+[a-z]+)$/i); if (!m) return () => { }; const but = parseFloat(m[1].replace(/,/g, '')), dec = (m[1].split('.')[1] || '').length, virg = m[1].includes(',');
+        const ecrit = v => { el.textContent = (virg ? Math.round(v).toLocaleString('en-US') : v.toFixed(dec)) + m[2]; }; ecrit(0); const n = (el._tour = (el._tour || 0) + 1);
+        return () => { const t0 = w.performance.now(), pas = t => { if (el._tour !== n) return; const p = Math.min((t - t0) / dur, 1); ecrit(but * (1 - Math.pow(1 - p, 3))); if (p < 1) w.requestAnimationFrame(pas); }; w.requestAnimationFrame(pas); }; };
+      /* tout est remis à ZÉRO (la page est encore hors du cadre) ; rend la liste de ce qu'il faudra lancer à l'arrivée */
+      const zero = () => { const c = carte(), S = []; if (!c) return S; const vus = new Set();
+        if (o.vue[0] === 'barriers') [...c.querySelectorAll('[data-w]')].forEach(b => { const rang = b.closest('tr,li') || b.parentElement.parentElement.parentElement;   /* planche 19 : barres, pourcentages et sessions, tous en même temps */
+          b.style.transition = 'none'; b.style.width = '0'; S.push(() => { b.style.transition = 'width 3s cubic-bezier(.3,0,.2,1)'; b.style.width = b.dataset.w + '%'; });
+          nombres(rang).concat([...rang.querySelectorAll('.br-sig-n')]).forEach(n => { if (!vus.has(n)) { vus.add(n); S.push(compte(n, 3000)); } }); });
+        if (o.vue[0] === 'audience') [...c.querySelectorAll('.cluster')].forEach(g => { const n = g.querySelector('.cl-share'), a = g.querySelector('.cl-ring circle:nth-of-type(2)'); if (n) S.push(compte(n, 2800));   /* planche 20 : les pourcentages et le trait de leur rond */
+          if (a) { const but = a.getAttribute('stroke-dashoffset'), tour = a.getAttribute('stroke-dasharray'); a.style.transition = 'none'; a.style.strokeDashoffset = tour; S.push(() => { a.style.transition = 'stroke-dashoffset 2.8s cubic-bezier(.22,.6,.36,1)'; a.style.strokeDashoffset = but; }); } });
+        return S; };
+      const tour = (o.tour = (o.tour || 0) + 1), si = fn => () => { if (o.tour === tour) fn(); };
+      if (phase === 'prep') { ouvre(); setTimeout(si(() => { va(); zero(); o.ouverte = true; }), 700); return; }   /* AVANT l'arrivée : la bonne vue, la bonne partie, tout à zéro. Rien ne change plus pendant que la page entre */
+      const part = () => { va(); const S = zero(); setTimeout(si(() => S.forEach(g => g())), 60);
+        /* page des actions : le dégradé vert (classe rx-top du dashboard) passe de l'action 01 à la 02 puis à la 03 */
+        if (o.vue[0] === 'actions') [1, 2, 3].forEach((n, k) => setTimeout(si(() => { doc.querySelectorAll('.rx-item').forEach(x => x.classList.remove('rx-top')); const c = doc.getElementById('rec-' + n); c && c.classList.add('rx-top'); }), 400 + 900 * k)); };
+      if (o.ouverte) part(); else { ouvre(); setTimeout(si(part), 700); o.ouverte = true; }
+    } catch (e) { } }
+  scene.insertBefore(pages, $('suite'));
+  /* planche 23 : le logo Visit Qatar et « Experience » ; planche 24 : le logo Cinco */
+  const fin = document.createElement('div'); fin.id = 'fin18'; fin.style.cssText = 'position:absolute;inset:0;visibility:hidden';
+  fin.innerHTML = `<img id="logo23" src="assets/logo_visit_qatar_couleur.png" alt="" style="position:absolute;left:306px;top:300px;width:620px;opacity:0">
+    <p id="exp23" style="position:absolute;left:140px;top:697px;width:1000px;margin:0;font:400 80px/1.05 VQ,Arial,sans-serif;letter-spacing:-1px;text-align:center;color:#054554">${[...'Experience'].map(l => `<span style="display:inline-block;opacity:0">${l}</span>`).join('')}</p>
+    <img id="cinco24" src="assets/logo_cinco_vert.png" alt="" style="position:absolute;left:760px;top:495px;width:400px;height:90px;opacity:0">`;
+  scene.insertBefore(fin, $('suite'));
+  const logo = fin.querySelector('#logo23'), exp = fin.querySelector('#exp23'), expL = [...exp.children], cinco = fin.querySelector('#cinco24');
+  const titre = [...document.querySelectorAll('#titre17 span')], tunnel = $('tunnel');
+  /* l'ÉVENTAIL DU STORYBOARD (planche « dashboard-pages ») : les pages en volume au même angle que le téléphone de gauche, chacune sortie devant la précédente et décalée vers la droite */
+  const EV = { rz: -3, rx: 3, ry: 20, k: .568, dx: 217, dy: 71, dz: 84 };
+  const arrive = (el, f, t0, d) => { el.style.opacity = C.fondu(borne((f - t0) / 6, 0, 1)); el.style.transform = `translateY(${(d / 100 * cles(f - t0, [[0, 100], [15, 0, C.texte]])).toFixed(2)}px)`; };
+
+  function FIN18(f) {
+    const la = f >= T18 - 10;
+    pages.style.visibility = fin.style.visibility = la ? 'visible' : 'hidden';
+    if (!la) return;
+    /* la planche 17 s'en va : le titre repart vers le haut, le tunnel s'efface */
+    titre.forEach((t, i) => { const p = C.elan(borne((f - (T18 - 10) - 3 * i) / 9, 0, 1)); if (p > 0) { t.style.opacity = 1 - p; t.style.transform = `translateY(${(-70 * p).toFixed(2)}px)`; } });
+    tunnel.style.opacity = +tunnel.style.opacity * (1 - C.fondu(borne((f - (T18 + 16)) / 40, 0, 1)));   // les discussions restent un peu sur la planche 18 et s'en vont tranquillement, en opacité, quand la page arrive
+
+    /* le téléphone : il revient par la droite (écran d'entrée), reste au bord du cadre, vient à sa place de la planche 23, s'en va à la fin */
+    const x = cles(f, [[T18 - 4, 2500], [T18 + 30, XT, C.cam], [T22 + 38, XT], [T22 + 70, 1416, C.cam],   /* il prend sa place pendant que les pages rentrent dedans */ [T24 - 8, 1416], [T24 + 16, 2600, C.elan]]);
+    const T = f / 24, y = 540 + Math.sin(T * 1.21) * 8;
+    $('suite').style.visibility = x < 2300 ? 'visible' : 'hidden';
+    I.boite.style.transform = `translate(${(x - 450).toFixed(2)}px,${(y - 520).toFixed(2)}px) scale(1.12)`;
+    I.tel.style.transform = `rotateZ(${(3 + Math.sin(T * .86 + 1) * .45).toFixed(3)}deg) rotateX(${(3 + Math.sin(T * .71) * .8).toFixed(3)}deg) rotateY(${(-20 + Math.sin(T * 1.03 + 2) * 1.3).toFixed(3)}deg)`;
+    I.ombre.style.transform = 'translateZ(-90px) translate(46px,44px)';
+    I.ECRANS.forEach((e, i) => { e[3].style.opacity = i ? 0 : 1; }); I.feed.style.opacity = 0; I.ligne.style.opacity = 0;
+
+    /* les pages : chacune arrive par la gauche et recouvre la précédente (et son dashboard se met à vivre) ; puis l'éventail du storyboard ; puis elles partent dans le téléphone */
+    const ev = C.cam(borne((f - T22) / 26, 0, 1));
+    P.forEach((p, i) => {
+      if (f < p.t - 52) { p.prep = false; p.ouverte = false; } else if (!p.prep && f < p.t - 2) { p.prep = true; lance(p, 'prep'); }   // la page se prépare 2 s avant d'entrer
+      if (f < p.t - 2) p.joue = false; else if (!p.joue && f < p.t + 20) { p.joue = true; lance(p, 'joue'); }
+      const a = C.pop(borne((f - p.t) / 44, 0, 1)),   /* arrivée très amortie : 100 % à l'arrivée */ t0 = T22 + 38 + 3 * (3 - i), s = C.elan(borne((f - t0) / 20, 0, 1)), e = ev * (1 - s);   // la page du dessus part la première
+      const dx = -1500 * (1 - a) + ((i - 1.5) * EV.dx - 54) * e + (x - (X0 + L / 2)) * s, dy = (i - 1.5) * EV.dy * e + 20 * s, k = (1 - (1 - EV.k) * ev) * (1 - .8 * s);
+      p.im.style.opacity = f < p.t ? 0 : 1 - C.fondu(borne((f - t0 - 12) / 8, 0, 1));
+      p.im.style.transform = `translate3d(${dx.toFixed(2)}px,${dy.toFixed(2)}px,${(i * EV.dz * e).toFixed(1)}px) rotateZ(${(EV.rz * e).toFixed(3)}deg) rotateX(${(EV.rx * e).toFixed(3)}deg) rotateY(${(EV.ry * e).toFixed(3)}deg) scale(${k.toFixed(4)})`;
+    });
+
+    /* planche 23 : le logo arrive de bas en haut, puis « Experience » ; planche 24 : ils s'en vont, le logo Cinco arrive */
+    /* ils restent une seconde de plus, puis ON OUVRE : Visit Qatar part à gauche en même temps que le téléphone part à droite, « Experience » juste après ; Cinco passe au milieu */
+    arrive(logo, f, T23 + 2, 140); exp.style.opacity = 1; exp.style.transform = ''; expL.forEach((l, i) => arrive(l, f, T23 + 20 + 2 * i, 100));   /* « Experience » arrive LETTRE PAR LETTRE (Romain, 2026-12-15) */
+    [[logo, T24 - 8], [exp, T24 - 1]].forEach(([el, t]) => { const q = C.elan(borne((f - t) / 22, 0, 1)); if (q > 0) { el.style.transform = `translateX(${(-1300 * q).toFixed(1)}px)`; el.style.opacity = 1 - C.fondu(borne((f - t - 14) / 8, 0, 1)); } });
+    arrive(cinco, f, T24 + 14, 100);
+  }
+  const suite = window.SUITE;
+  window.SUITE = F => { suite(F); FIN18(F); };
+  window.FIN_INFO = { T18, T19, T20, T21, T22, T23, T24, TFIN };
+  FILM.va(FILM.image);
+})();
