@@ -77,7 +77,7 @@ ORDRE.forEach((cle, i) => {
   d.innerHTML = `<div class="g">${svg}<h3>${h}</h3></div><div class="ph"><img src="assets/photos/${soc ? '_entree' : cle}.jpg" alt=""></div><span class="blanc"></span>`;
   if (soc) {
     d.id = 'social';
-    d.querySelector('.ph').insertAdjacentHTML('beforeend', `<div class="po h"><span class="av"><img src="assets/logo_visit_qatar_blanc.png" alt=""></span>visitqatar</div><div class="po b"><svg viewBox="0 0 24 24"><path d="M12 20.3s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10-7.5 10z"/></svg><svg viewBox="0 0 24 24"><path d="M20 11.6a7.9 7.9 0 0 1-11.6 7L4 20l1.4-4.2A7.9 7.9 0 1 1 20 11.6z"/></svg></div>`);
+    d.querySelector('.ph').insertAdjacentHTML('beforeend', `<div class="po h"><span class="av"><img src="assets/logo_visit_qatar_couleur.png" alt=""></span>visitqatar</div><div class="po b"><svg viewBox="0 0 24 24"><path d="M12 20.3s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10-7.5 10z"/></svg><svg viewBox="0 0 24 24"><path d="M20 11.6a7.9 7.9 0 0 1-11.6 7L4 20l1.4-4.2A7.9 7.9 0 1 1 20 11.6z"/></svg></div><div class="po pc"><div class="tx"><p><b>visitqatar</b><svg viewBox="0 0 24 24"><path fill="#0095f6" stroke="none" d="M12 1.5l2.6 2 3.2-.3 1.2 3 2.9 1.5-.7 3.2 1.6 2.8-2.3 2.3-.2 3.300-3.1.9L15 22.4l-3-1.400-3 1.400-1.900-2.700-3.100-.900-.200-3.300L1.500 13.200 3.100 10.400 2.400 7.200 5.300 5.700 6.500 2.700 9.700 3z"/><path d="M8.200 12.200l2.600 2.600 5-5.200" fill="none" stroke="#fff" stroke-width="2.200"/></svg>Welcome to Qatar</p><p class="ar" dir="rtl">مرحبا بكم في قطر</p><p class="ur">experiencevisitqatar.com</p></div></div>`);   /* (Romain, 2026-12-16) du texte et une adresse en bas, pour qu'on comprenne que c'est un post ; la phrase est celle de l'écran d'entrée du téléphone */
   }
   plan.appendChild(d);
   const dist = Math.hypot(c, r * 1.25);                       // distance au centre, en cases
@@ -115,7 +115,7 @@ curseur.style.left = CUR.x + 'px'; curseur.style.top = CUR.y + 'px'; plan.append
 const el = id => document.getElementById(id);
 const fond2 = el('fond2'), lumhaut = el('lumhaut'), mots = [...document.querySelectorAll('#mots span')];
 const social = tuiles.find(t => t.soc);
-const signes = [...social.el.querySelectorAll('.po')];
+const signes = [...social.el.querySelectorAll('.po')], poBas = [social.el.querySelector('.po.b'), social.el.querySelector('.po.pc')];
 const socBoite = document.createElement('div'); socBoite.style.cssText = `position:absolute;left:${social.el.style.left};top:${social.el.style.top};width:${W}px;height:${H}px;transform-style:preserve-3d;pointer-events:none`;
 const socOmbre = document.createElement('div'); socOmbre.style.cssText = `position:absolute;inset:0;opacity:0;box-shadow:${'14px 30px 46px -12px #05455433,4px 8px 12px -4px #0545541f'}`;
 socBoite.appendChild(socOmbre); plan.insertBefore(socBoite, social.el);
@@ -248,6 +248,8 @@ function dessine(f) {
     const F = 395 / 394, w1 = PHOTO.w * F, h1 = PHOTO.h * F, x1 = (PHOTO.x + 8) * F, y1 = (PHOTO.y + 8) * F, m = ouv;
     socImg.style.cssText = `inset:auto;object-fit:fill;left:${(x0 + (x1 - x0) * m).toFixed(2)}px;top:${(y0 + (y1 - y0) * m).toFixed(2)}px;width:${(w0 + (w1 - w0) * m).toFixed(2)}px;height:${(h0 + (h1 - h0) * m).toFixed(2)}px`;
   }
+  /* (Romain, 2026-12-16) quand la photo prend toute la tuile, le cœur, la bulle et le cartouche NE BOUGENT PAS : on annule le déplacement du bord de la photo */
+  { const dy = (ROGNE_Y - 2.5 - 22) * ouv; poBas[0].style.transform = `translate(${(22 * ouv).toFixed(2)}px,${dy.toFixed(2)}px)`; poBas[1].style.transform = `translateY(${dy.toFixed(2)}px)`; }
   social.ph.style.borderRadius = (28 + 16.1 * ouv) + 'px';
   /* l'ombre portée de la tuile Social post : le rognage coupe la sienne, donc une ombre à part la remplace, la suit (clic, descente, remontée) et s'en va quand le téléphone arrive */
   socOmbre.style.transform = social.el.style.transform + ' translateZ(-0.5px)';

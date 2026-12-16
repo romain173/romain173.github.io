@@ -28,8 +28,16 @@ html,body{margin:0;height:100%;background:#0f1416;overflow:hidden;font-family:VQ
 #social .ph{position:absolute}
 .po{position:absolute;left:0;right:0;display:flex;align-items:center;gap:14px;padding:18px 20px;color:#fff;font:400 27px VQ,Arial,sans-serif;letter-spacing:.3px;text-shadow:0 1px 6px #0006}
 .po.h{top:0;background:linear-gradient(#0000002e,#0000)}
-.po.b{bottom:0;gap:18px;background:linear-gradient(#0000,#0000002e)}
-.po .av{width:60px;height:60px;border-radius:50%;background:#00627b;border:2px solid #ffffffd9;display:flex;align-items:center;justify-content:center;box-sizing:border-box;flex:0 0 auto}
+.po.b{bottom:128px;gap:18px;padding:10px 22px;background:none}
+.po.pc{left:50%;right:auto;bottom:12px;width:335px;margin-left:-167.5px;box-sizing:border-box;padding:13px 18px 15px;gap:11px;align-items:flex-start;background:#fff;border-radius:22px;color:#1a1919;text-shadow:none;letter-spacing:0;box-shadow:0 6px 16px -8px #05455455}
+.po.pc .av{width:44px;height:44px;background:#fff;border:1px solid #dcdcdc}
+.po.pc .tx{flex:1 1 auto;min-width:0}
+.po.pc p{margin:0;font:400 16px/1.3 VQ,Arial,sans-serif;white-space:nowrap}
+.po.pc p b{font-weight:700}
+.po.pc p svg{width:16px;height:16px;margin:0 5px 0 4px;vertical-align:-2.5px;filter:none;stroke-width:2.2}
+.po.pc .ar{font-family:'Geeza Pro','Helvetica Neue',Arial,sans-serif;font-size:15px;text-align:left;direction:rtl;unicode-bidi:plaintext}
+.po.pc .ur{margin-top:24px;font-size:14px;color:#00627b}
+.po .av{width:60px;height:60px;border-radius:50%;background:#fff;border:1px solid #e3e3e3;display:flex;align-items:center;justify-content:center;box-sizing:border-box;flex:0 0 auto}
 .po .av img{position:static;width:78%;height:auto;object-fit:contain}
 .po svg{width:44px;height:44px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 4px #0005)}
 #curseur{position:absolute;width:0;height:0;transform-origin:0 0}
@@ -149,8 +157,8 @@ body.client #reperes,body.client #barre .n,body.client #barre .p{display:none}
 <div id="barre"><button id="jouer">Lecture</button><div id="piste"><input id="temps" type="range" min="0" max="3054" value="0" step="1"><div id="reperes"></div></div><span class="n" id="compteur"></span><span class="p" id="planche"></span><button id="son" type="button" title="Sound" aria-label="Sound"><svg class="son-oui" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h2.5L8 3v10L4.5 10H2z" fill="currentColor"/><path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6.3 6.3 0 0 1 0 9"/></svg><svg class="son-non" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h2.5L8 3v10L4.5 10H2z" fill="currentColor"/><path d="M10.8 6l3.6 4M14.4 6l-3.6 4"/></svg></button><input id="volume" type="range" min="0" max="100" value="100" step="1" title="Volume" aria-label="Volume"><button id="plein" type="button" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button></div>
 <audio id="voix" src="assets/son/voix_mike_v1.mp3" preload="auto"></audio>
 <audio id="musique" src="assets/son/musique_bounce_montage_v1_niveau_005.mp3" preload="auto"></audio>
-<script src="tuiles_data.js?v=20261216k"></script>
-<script src="film.js?v=20261216k"></script>
-<script src="film9.js?v=20261216k"></script>
-<script src="film18.js?v=20261216k"></script>
+<script src="tuiles_data.js?v=20261216u"></script>
+<script src="film.js?v=20261216u"></script>
+<script src="film9.js?v=20261216u"></script>
+<script src="film18.js?v=20261216u"></script>
 </html>
