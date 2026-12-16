@@ -163,6 +163,7 @@ const K = {
   telHalo: [[494.667, 0], [607.091, .55, C.fondu], [707.545, 1, C.fondu], [757, 1], [810, 0, C.fondu]],   /* (Romain, 2026-12-15) le halo s'en va TOUT AU LONG de la planche 8 (images 547 -> 600) : il est complètement parti à la fin, plus de coupure en passant à la planche 9 */ //   // halo autour du téléphone : monte avec les tuiles qui entrent, reste (plus doux) sur la planche 8
   telVoile: [[494.667, 0], [607.091, .25, C.fondu], [707.545, .5, C.fondu], [733.818, .5], [782, 0, C.fondu]],   // voile de lumière sur le téléphone, qui s'éteint quand il vient face à nous
   glow: [[494.667, 0], [607.091, .5, C.fondu], [715.273, 1, C.fondu]],
+  lueurFin: [[757, 1], [810, 0, C.fondu]],   /* (Romain, 2026-12-16) les lueurs au sol s'en vont elles aussi tranquillement, tout au long de la planche 8, comme le halo : plus rien ne s'éteint d'un coup à la planche 9 */
   doubles: [[0, 1], [1, 1]],
   monte: [[494.667, 0], [568, 1, C.cam]],
   /* la planche 8 : fond retourné, lumière du haut */
@@ -265,9 +266,9 @@ function dessine(f) {
   tel.style.visibility = telLa ? 'visible' : 'hidden';
   tel.style.opacity = cles(f, K.telO);
   tel.style.transform = `translate3d(${SOC.x}px,${SOC.y}px,${tz}px) scale(${1.015 * cles(f, K.telS)})`;
-  ombre.style.opacity = telLa ? .3 * (1 - glow) * cles(f, K.telO) * (1 - cles(f, K.fond2)) : 0;
+  ombre.style.opacity = telLa ? .3 * (1 - glow * cles(f, K.lueurFin)) * cles(f, K.telO) * (1 - cles(f, K.fond2)) : 0;
   telHalo.style.opacity = cles(f, K.telHalo).toFixed(3); telVoile.style.opacity = 0;   /* le téléphone ne blanchit JAMAIS : il glow autour, pas dedans (Romain, 2026-12-14) */
-  lueurs.forEach(l => { l.style.opacity = (glow * l._o).toFixed(3); l.style.visibility = glow > 0 ? 'visible' : 'hidden'; });
+  const lf = cles(f, K.lueurFin); lueurs.forEach(l => { l.style.opacity = (glow * lf * l._o).toFixed(3); l.style.visibility = glow > 0 ? 'visible' : 'hidden'; });
   if (TEST_RACCORD) { tel.style.visibility = 'hidden'; social.el.style.visibility = 'visible'; social.el.style.opacity = 1; }   // contrôle du match cut : ?raccord=tuile montre la tuile à la place du téléphone
   /* la planche 8 */
   fond2.style.opacity = 0; lumhaut.style.opacity = 0;   // UN SEUL FOND du début à la fin (Romain, 2026-12-14) : plus de fond retourné ni de lumière du haut sur la planche 8
@@ -301,6 +302,10 @@ let sonParti = false;
 /* LA MUSIQUE (Romain, 2026-12-15) : « ambient chill downtempo », jouée telle quelle depuis le début ; sa note finale tombe à 2 min 04, comme la fin du film. Volume réglable par l'adresse : ?musique=0.2 (0 = sans musique). */
 /* Le niveau de la musique (5 %) est maintenant DANS le fichier (assets/son/musique_niveau_005.mp3) : un iPhone ne laisse pas une page régler le volume d'un son. ?musique=0 = sans musique ; ?musique=0.5 = encore deux fois moins fort (ordinateur seulement). */
 const musique = el('musique'), VOL_MUSIQUE = q.has('musique') ? Math.min(1, +q.get('musique')) : 1;
+/* (2026-12-16) En LOCAL, le petit serveur Python ne sait pas servir un morceau de fichier : le navigateur ne peut alors pas se placer dans un son
+   (il repart à zéro à chaque recalage, donc on n'entend rien). On charge donc les deux sons en entier en mémoire. En ligne, rien ne change. */
+if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) [voix, musique].forEach(a => { const src = a.getAttribute('src');
+  fetch(src).then(r => r.blob()).then(b => { const p = !a.paused, t = a.currentTime; a.src = URL.createObjectURL(b); a.load(); if (p) { try { a.currentTime = t; } catch (e) { } a.play().catch(() => { }); } }).catch(() => { }); });
 const cale = (a, s) => { try { a.currentTime = Math.max(0, s); } catch (e) { } };
 const suit = (a, s) => { if (a.paused || a.readyState < 3) return; const m = performance.now(); if (Math.abs(a.currentTime - s) > .3 && m - (a._cal || 0) > 1500) { a._cal = m; cale(a, s); } };
 function tic() {

@@ -62,7 +62,7 @@
   [["What would we love here?", 151, 185, 219], ["What haven’t we thought of?", 8, 275, 237], ["Where should we eat?", 22, 447, 191], ["Plan my Qatar trip", 173, 521, 168]].forEach(([t, x, y, w], i) => {
     /* (Romain, 2026-12-15) les thèmes sortent COMME les rooms : même décalage sur le côté (150), même agrandissement (RK = 1,3), mêmes avancées étagées (RZ : 300, 190, 190, 300) */
     const X = 185 + (x + w / 2 - 185) * RK - w / 2, Y = 344 + (y + 20 - 344) * RK - 20;
-    ajoute(`<div class="pa" style="width:${w}px"><i><b></b></i><span>${t}</span></div>`, `left:${9 + X - 150}px;top:${9 + Y}px`, RZ[i], RK, 1278 + 5 * i, 1323 + 2 * i).dans = { dx: x - X + 150, dy: y - Y,   /* comme les rooms : chaque thème part de sa place dans l'écran et se décale de 150 vers l'extérieur (à gauche, le téléphone est à droite), sans passer en miroir */ a: 1237, b: 1372, doux: 1, clic: i === 0 ? 1356 : 0 };   // rebond plus doux pour les sujets (Romain : « un peu violent »)   // téléphone à DROITE : les sujets sortent en miroir, vers la gauche
+    ajoute(`<div class="pa" style="width:${w}px"><i><b></b></i><span>${t}</span></div>`, `left:${9 + X + 150}px;top:${9 + Y}px`, RZ[i], RK, 1278 + 5 * i, 1323 + 2 * i).dans = { dx: x - X - 150, dy: y - Y,   /* comme les rooms : chaque thème part de sa place dans l'écran et se décale de 150 vers l'extérieur (à gauche, le téléphone est à droite), sans passer en miroir */ a: 1237, b: 1372, doux: 1, clic: i === 0 ? 1356 : 0 };   // rebond plus doux pour les sujets (Romain : « un peu violent »)   // téléphone à DROITE : les sujets sortent en miroir, vers la gauche
   });
   /* planche 15 : la carte « Plan my Qatar trip » */
   ajoute(`<div class="plan"><div class="fd"><img src="assets/ecrans/carte_plan.png" alt=""><img src="assets/ecrans/carte_plan2.png" alt=""><img src="assets/ecrans/carte_plan3.png" alt=""></div><b class="ch" style="top:314px"><span></span></b><b class="ch" style="top:401px"><span></span></b><i class="ec" style="left:23px;top:483.6px;width:288px"></i><i class="ec" style="left:23px;top:513px;width:288px"></i><i class="ec" style="left:27px;top:434.6px;width:280px"></i></div>`, `left:${9 + 22 + 228}px;top:${9 + 57.4}px`, 85, 1.06, 1496, 99999).plan = { fin: 1566, retard: 6, dx: -228, clic: 1488, c: [52, 146, 188], nom: [78, 'John Doe'], mel: [100, 'john.doe@email.com'] };   /* une fois sorti : « Plan my trip » est touché -> « Who's coming. » ; le nom et le courriel s'écrivent ; « Send my plan » -> « Thank you, John. » ; « Book your package » ; une seconde ; la suite (temps en images après la sortie) */   /* après le clic il apparaît DANS l'écran, à sa place de l'appli, puis il sort */
@@ -74,16 +74,16 @@
   const V1 = '#308195', V2 = '#00627b', V3 = '#054554', ECART_MOTS = 6, MONTEE = 15;   // même arrivée que « One tap, they’re in. » : 15 images, 100 % d'amorti
   /* [côté, haut, [[texte, couleur, image d'arrivée]…], sortie : n° du déplacement du téléphone qui l'efface, ou image où il tombe] */
   const TEXTES = [
-    ['g', 418, [['No app', V1, 630], ['No download', V3, 662]], { glisse: 1 }],
-    ['d', 418, [['We ask', V1, 846], ['permission', V3, 853]], { glisse: 2 }],
-    ['g', 418, [['AI Host', V1, 902], ['speaks first', V2, 909]], { glisse: 3 }],
-    ['d', 361, [['Themed Rooms', V1, 1112], ['Choose where', V2, 1160], ['to start', V3, 1166]], { glisse: 4 }],
-    ['g', 361, [['Inside each Room,', V1, 1278], ['topics let visitors', V2, 1296], ['learn more', V3, 1312]], { fondu: 1323 }],   // planche 13 : téléphone à DROITE (Romain, 2026-12-14), texte à gauche
-    ['g', 418, [['Their own words', V1, 1378], ['Your brand’s voice', V3, 1378, 0, 51]], { glisse: 6 }],
+    ['d', 418, [['No app', V1, 630], ['No download', V3, 662]], { tombe: 780, haut: 1 }, 860],
+    ['d', 418, [['We ask', V1, 846], ['permission', V3, 853]], { tombe: 866, haut: 1 }],
+    ['d', 418, [['AI Host', V1, 902], ['speaks first', V2, 909]], { tombe: 1050, haut: 1 }, 860],
+    ['d', 361, [['Themed Rooms', V1, 1112], ['Choose where', V2, 1160], ['to start', V3, 1166]], { tombe: 1242, haut: 1 }],
+    ['d', 361, [['Inside each Room,', V1, 1278], ['topics let visitors', V2, 1296], ['learn more', V3, 1312]], { tombe: 1323, haut: 1 }],   // planche 13 : téléphone à DROITE (Romain, 2026-12-14), texte à gauche
+    ['d', 418, [['Their own words', V1, 1378], ['Your brand’s voice', V3, 1378, 0, 51]], { tombe: 1450, haut: 1 }, 860],
     ['d', 285, [['Discover', V1, 1493, 0, 3], ['Consider', V2, 1493, 0, 27], ['Take the', V3, 1493, 0, 51, 56], ['next step', V3, 1493, 0, 63]]   /* en phase avec la voix : « Take the next step » arrive quand elle dit « take » */, { droite: 1518 }]   /* le texte arrive APRÈS le clic et la carte */
-  ].map(([cote, haut, lignes, sortie]) => {
+  ].map(([cote, haut, lignes, sortie, gauche]) => {   /* gauche (Romain, 2026-12-16) : quand rien ne sort du téléphone, le texte est poussé vers la gauche (x 860 au lieu de 1049) pour ne pas coller au bord droit du cadre */
     const p = document.createElement('p'); p.className = 'm2';
-    p.style.cssText = `top:${haut}px;${cote === 'g' ? 'right:' + (1920 - 871) + 'px;text-align:right' : 'left:1049px;text-align:left'}`;
+    p.style.cssText = `top:${haut}px;${cote === 'g' ? 'right:' + (1920 - 871) + 'px;text-align:right' : 'left:' + (gauche || 1049) + 'px;text-align:left'}`;
     /* MOT PAR MOT, comme « One tap, they’re in. » : chaque mot monte à son tour (ECART_MOTS images entre deux mots d'une ligne) */
     const mots = [];
     let libre = -1e9;   // une ligne ne commence jamais avant que la précédente ait lancé tous ses mots
@@ -97,7 +97,8 @@
   /* ---------- Le trajet du téléphone ---------- */
   /* déplacements : [départ, arrivée, de x, à x] ; D = à droite (1280), G = à gauche (400) */
   const G = 400, D = 1280;
-  const GLISSE = [[600, 636, 960, D], [780, 814, D, G], [866, 900, G, D], [1050, 1084, D, G], [1242, 1274, G, 1520], [1324, 1352, 1520, D], [1450, 1484, D, G], [1518, 1554, G, -700]];
+  /* (client, 2026-12-16) le téléphone RESTE À GAUCHE : plus aucun aller-retour gauche / droite ; il vient à gauche après la planche 8 et n'en bouge plus jusqu'à sa sortie */
+  const GLISSE = [[600, 636, 960, G], [1518, 1554, G, -700]];
   const KX = [[S0, 960]], KRY = [[S0, 0]], KRZ = [[S0, 0]], KRX = [[S0, 0]];
   GLISSE.forEach(([a, b, x0, x1], i) => {
     const droite = x1 > 960, c = i === GLISSE.length - 1 ? C.elan : C.cam;
@@ -133,11 +134,11 @@
     /* le téléphone */
     halo2.style.opacity = 0;   /* le halo est déjà parti à la fin de la planche 8 */ //   /* il s'en va LENTEMENT, en débordant sur la planche 9 */
     /* le téléphone FLOTTE en permanence (Romain, 2026-12-14) : il monte et descend un peu et tourne à peine, en temps réel (même pendant une pause) */
-    const fl = C.onde(borne((F - S0) / 48, 0, 1)), T = F / 24;
+    const fl = 0 /* (client, 2026-12-16) le téléphone ne flotte PLUS */, T = F / 24;
     const x = xTel(f), ry = cles(f, KRY) + Math.sin(T * 1.03 + 2) * 1.3 * fl, rz = cles(f, KRZ) + Math.sin(T * .86 + 1) * .45 * fl, rx = cles(f, KRX) + Math.sin(T * .71) * .8 * fl, s = cles(f, KS), y = cles(f, KY) + Math.sin(T * 1.21) * 8 * fl;
     boite.style.transform = `translate(${(x - 450).toFixed(2)}px,${(y - 520).toFixed(2)}px) scale(${s.toFixed(4)})`;
     tel.style.transform = `rotateZ(${rz.toFixed(3)}deg) rotateX(${rx.toFixed(3)}deg) rotateY(${ry.toFixed(3)}deg)`;
-    ombre.style.transform = `translateZ(-90px) translate(${(-46 * ry / 20).toFixed(1)}px,44px)`;
+    ombre.style.transform = `translateZ(-90px) translate(${(-46 * ry / 20).toFixed(1)}px,44px)`; ombre.style.opacity = C.fondu(borne((F - externe(S0)) / 30, 0, 1));   /* l'ombre du téléphone arrive en douceur : rien ne saute au passage de la planche 8 à la 9 */
     $('suite').style.visibility = (x > 2300 || x < -690) ? 'hidden' : 'visible';
     ECRANS.forEach(e => { e[3].style.opacity = e[2] ? (e[0] === 'fiche' ? borne((F - externe(e[2]) + 4) / 8, 0, 1) : borne((f - e[2] + 4) / 8, 0, 1)) : 1; });   /* la fiche grise s'affiche en temps réel, après le clic sur « Plan my Qatar trip » */      // l'écran change en fondu court, pendant le glissement
     feed.style.opacity = borne((f - 1372 + 4) / 8, 0, 1) * (1 - borne((F - externe(1444) - 4) / 2, 0, 1)); feedPiste.style.transform = `translateY(${(-820 * cles(f, KFEED)).toFixed(2)}px)`; { const kf = cles(f, KFEED), cran = kf > NFEED - .5 ? 12 : Math.round(kf); ptA.style.transform = `translateY(${23 * cran}px)`; pt0.style.opacity = cran ? 1 : 0; }   /* le point vert SAUTE d'un cran à l'autre, il ne glisse pas (comme dans l'appli) */
@@ -186,10 +187,10 @@
     const p8 = borne((f - S0) / 36, 0, 1);
     const bord0 = x + DEMI;
     FILM.mots.forEach((m, i) => {
-      if (i < 2) { if (f > S0) m.style.opacity = 1 - C.fondu(borne((f - S0) / 14, 0, 1)); }   // « One tap, » repart en opacité
+      if (i < 2) { if (f > S0) tombe(m, f, S0 + 2 * i, -1); }   // « One tap, » repart en opacité
       else { const r = m.getBoundingClientRect(), k = scene.getBoundingClientRect().width / 1920, l = (r.left - scene.getBoundingClientRect().left) / k, w = r.width / k;
         /* le téléphone ne recouvre pas tout « they’re in. » : le texte s'en va en fondu dès qu'il bouge, sans coupe visible */
-        m.style.clipPath = ''; if (f > S0) m.style.opacity = 1 - C.fondu(borne((f - S0) / 14, 0, 1)); }
+        m.style.clipPath = ''; if (f > S0) tombe(m, f, S0 + 2 * i, -1); }   /* « One tap, they’re in. » repart vers le haut lui aussi */
     });
 
     /* les textes */
@@ -212,7 +213,7 @@
         [...T.p.children].forEach((d, i) => { const u = C.in100(borne((f - T.sortie.droite - 4 * i) / 26, 0, 1)); d.style.transform = `translateX(${(1300 * u).toFixed(1)}px)`; });
         T.p.style.opacity = 1; T.p.style.visibility = f > T.sortie.droite + 38 ? 'hidden' : 'visible';
       } else if (T.sortie.fondu !== undefined) { T.p.style.opacity = 1 - C.fondu(borne((f - T.sortie.fondu) / 14, 0, 1)); T.p.style.visibility = f > T.sortie.fondu + 14 ? 'hidden' : 'visible'; }   // le texte s'en va en opacité
-      else { T.mots.forEach((m, i) => tombe(m.el, f, T.sortie.tombe + 2 * i, T.sortie.haut ? -1 : 1)); T.p.style.visibility = f > T.sortie.tombe + 20 ? 'hidden' : 'visible'; }
+      else { T.mots.forEach((m, i) => tombe(m.el, f, T.sortie.tombe + 2 * i, T.sortie.haut ? -1 : 1)); T.p.style.opacity = 1; T.p.style.clipPath = ''; T.p.style.visibility = f > T.sortie.tombe + 32 ? 'hidden' : 'visible'; }   /* (Romain, 2026-12-16) les textes repartent vers le HAUT, mot après mot */
     });
 
     /* planche 11 : la grande ligne de voix, qui ondule doucement derrière */
