@@ -9,7 +9,8 @@
   /* RESPIRATIONS : [image où l'image se pose (temps sans pause), nombre d'images]. P10 +1,5 s ; P12 +1 s ; P13 +3 s (même durée que la P12). La voix a les mêmes silences : assets/son/voix_air_v3_P10_P12_P13.mp3 (34,70 s, 48,22 s, 52,41 s). */
   /* LE TEMPS : [A, B, N] = le passage de A à B (temps sans pause) dure N images de plus. A = B : l'image se pose N images. A < B : ce passage est ralenti.
      P10 +1,5 s ; P12 +2 s ; P13 +3 s ; P14 +2 s (le défilement dans le sujet est ralenti) ; P15 +4 s. La voix a les mêmes silences (assets/son/voix_air_v6.mp3). */
-  const AIR = [[600, 600, 24], [861, 861, 60], [1183, 1183, 24], [1220, 1220, 24], [1241, 1241, 24], [1322, 1322, 48], [1355, 1355, 24], [1384, 1440, 130], [1440, 1440, 24], [1442, 1442, 20], [1447, 1447, 12], [1487, 1487, 24], [1491, 1491, 24], [1513, 1513, 192], [1600, 1600, 24], [1619, 1619, 6], [1945, 1945, 24], [2043, 2043, 42], [2096, 2096, 48]];
+  /* (Romain, 2026-12-16) l'AI HOST PARLE : après « Then the AI Host speaks first. » l'image se pose 213 images (8,875 s) pendant que la voix de l'AI Host (Janet) dit la phrase d'accueil, qui s'écrit en même temps dans le téléphone ; puis mini pause de 14 images entre les planches 11 et 12 */
+  const AIR = [[600, 600, 24], [861, 861, 60], [940, 940, 213], [1049, 1049, 14], [1183, 1183, 24], [1220, 1220, 24], [1241, 1241, 24], [1322, 1322, 48], [1355, 1355, 24], [1384, 1440, 130], [1440, 1440, 24], [1442, 1442, 20], [1447, 1447, 12], [1487, 1487, 24], [1491, 1491, 24], [1513, 1513, 192], [1600, 1600, 24], [1619, 1619, 6], [1945, 1945, 24], [2043, 2043, 42], [2096, 2096, 48]];
   const interne = F => { let d = 0; for (const [A, B, N] of AIR) { const fa = A + d, dur = B - A + N; if (F <= fa) return F - d; if (F < fa + dur) return B > A ? A + (F - fa) * (B - A) / dur : A; d += N; } return F - d; };
   const externe = t => { let d = 0; for (const [A, B, N] of AIR) { if (t <= A) break; if (t >= B) d += N; else return A + d + (t - A) * (B - A + N) / (B - A); } return t + d; };
   const S0 = 600;                       // à cette image, le téléphone de la suite remplace celui de la planche 8 (même place, même taille)
@@ -42,8 +43,12 @@
     return { t: c[0], z, fixe: c[6] }; });   /* fixe : un bouton DANS l'écran, la surbrillance garde exactement sa taille */
   const poseEclats = () => CLICS.forEach(c => tel.appendChild(c.z));   // ajoutés APRÈS les cartes : la surbrillance passe devant elles
 
-  const DIT0 = 904, PAR_MOT = 4.5, ENTRE = 22, ditMots = [];
-  { let t = DIT0; PHRASES.forEach((ph, i) => { ph.split(' ').forEach(m => { const s = document.createElement('span'); s.textContent = m + ' '; dit.appendChild(s); ditMots.push([s, t]); t += PAR_MOT; }); t += ENTRE; }); }
+  /* la phrase d'accueil s'écrit EN MÊME TEMPS que la voix de l'AI Host : [début, fin de chaque phrase dans le fichier de Janet (s), nombre de mots] ; les mots d'une phrase sont répartis selon leur longueur */
+  const HOST_DEBUT = 0.4, HOST = [[0.03, 0.74, 1], [1.19, 2.48, 5], [2.83, 4.61, 6], [5.12, 7.85, 11]], ditMots = [];
+  { const mots = PHRASES.join(' ').split(' '); let k = 0;
+    HOST.forEach(([a, b, n]) => { const ms = mots.slice(k, k + n), tot = ms.join('').length; let c = 0;
+      ms.forEach(m => { const sp = document.createElement('span'); sp.textContent = m + ' '; dit.appendChild(sp); ditMots.push([sp, a + (b - a) * c / tot]); c += m.length; }); k += n; }); }
+  const hostF = () => externe(940) + HOST_DEBUT * 24;   // image du film où l'AI Host commence à parler
   face.insertAdjacentHTML('beforeend', '<svg class="ligne" viewBox="0 0 100 32" width="90" height="32" fill="none"><path stroke="#308195" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>');
   const ligne = face.querySelector('.ligne'), ligneP = ligne.querySelector('path');
 
@@ -145,9 +150,9 @@
     CLICS.forEach(c => { const d = F - externe(c.t), presse = 1 - .07 * C.clic(borne(d / 3, 0, 1)) * (1 - C.clic(borne((d - 3) / 5, 0, 1))); c.z.style.opacity = .5 * C.fondu(borne(d / 3, 0, 1)) * (1 - C.fondu(borne((d - 7) / 9, 0, 1))); c.z.style.transform = `translateZ(2px) scale(${(c.fixe ? 1 : presse).toFixed(4)})`; });   // clic AU DOIGT : la zone touchée se met en surbrillance blanche (temps réel)
     /* la phrase d'accueil s'écrit ; elle s'en va avec l'écran d'accueil */
     dit.style.opacity = borne((f - 884 + 4) / 8, 0, 1) * (1 - borne((f - 1068 + 4) / 8, 0, 1));
-    ditMots.forEach(([el, t]) => { el.style.opacity = borne((f - t) / 3, 0, 1); });
+    ditMots.forEach(([el, t]) => { el.style.opacity = borne((F - hostF() - t * 24) / 3, 0, 1); });
     /* la ligne de voix : au milieu sur l'accueil et le menu, en bas ensuite ; elle ondule 3,2 s puis se pose 1 s, en boucle */
-    const bas = f >= 1068,   /* dès le menu des rooms (planche 12) la ligne est en bas, entre les boutons */ tv = (F / 24) % 4.2, env = tv < 3.2 ? Math.min(1, tv / .35, (3.2 - tv) / .35) : 0, niv = env * (0.72 + 0.28 * Math.sin(tv * Math.PI * 2 * 1.3));
+    const bas = f >= 1068,   /* dès le menu des rooms (planche 12) la ligne est en bas, entre les boutons */ tv = (F / 24) % 4.2, env = tv < 3.2 ? Math.min(1, tv / .35, (3.2 - tv) / .35) : 0, th = (F - hostF()) / 24, parle = th > -0.3 && th < 8.2, envH = HOST.reduce((m, [a, b]) => Math.max(m, Math.min(1, (th - a + .08) / .12, (b + .12 - th) / .2)), 0), niv = (parle ? Math.max(0, envH) : (bas ? env : 0)) * (0.72 + 0.28 * Math.sin(tv * Math.PI * 2 * 1.3));   /* sur l'accueil la ligne ne bouge QUE quand l'AI Host parle, phrase par phrase */
     ligne.style.opacity = borne((f - 884 + 4) / 8, 0, 1) * (bas ? borne((f - 1068) / 5, 0, 1) : 1 - borne((f - 1063) / 5, 0, 1));
     ligne.style.left = (8 + 144) + 'px'; ligne.style.top = (8 + (bas ? 766 : 503.6)) + 'px';
     { let d = ''; for (let i = 0; i <= 28; i++) { const u = i / 28, fen = Math.sin(Math.PI * u), yy = 16 + niv * 11 * fen * (Math.sin(u * 13 + F * .42) * .62 + Math.sin(u * 23 - F * .31 + 1) * .38); d += (i ? ' L' : 'M') + (u * 100).toFixed(2) + ' ' + yy.toFixed(2); } ligneP.setAttribute('d', d); }
@@ -218,7 +223,7 @@
 
     /* planche 11 : la grande ligne de voix, qui ondule doucement derrière */
     const o = cles(f, KONDE); onde.style.opacity = o;
-    if (o > 0) { const t = f / 24, a = k => (Math.sin(t * 1.7 + k) * 34).toFixed(1), Y = k => 250 + +a(k);
+    if (o > 0) { const t = F / 24, a = k => (Math.sin(t * 1.7 + k) * 34).toFixed(1), Y = k => 250 + +a(k);
       ondeP.setAttribute('d', `M-60 ${Y(0)} C 120 ${Y(.6)}, 210 ${Y(1.2)}, 330 ${Y(1.8)} S 520 ${Y(2.9) + 60}, 660 ${Y(3.5)} S 850 ${Y(4.6) - 80}, 1000 ${Y(5.2)} S 1210 ${Y(6.3) + 70}, 1360 ${Y(6.9)} S 1560 ${Y(8) - 40}, 1700 ${Y(8.6)} S 1880 ${Y(9.4)}, 1980 ${Y(10)}`); }
 
     /* planches 16 et 17 : le tunnel de conversations */

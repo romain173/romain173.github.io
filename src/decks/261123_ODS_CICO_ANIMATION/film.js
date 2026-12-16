@@ -1,7 +1,7 @@
 /* Film Visit Qatar — planches 1 à 8 du storyboard V7.
    Tout est une fonction du numéro d'image (24 images par seconde, clés sur des images entières) : dessine(f).
    Aucun flou d'animation, aucune déformation. Le glow des planches 6 et 7 est gardé. */
-const FPS = 24, FIN = 3011, FIN_BARRE = 3054, VOIX0 = 48;      // la voix d'origine (non retouchée) démarre à l'image 48, après le logo
+const FPS = 24, FIN = 3238, FIN_BARRE = 3281, VOIX0 = 48;      // la voix d'origine (non retouchée) démarre à l'image 48, après le logo
 
 /* ---------- Courbes de Romain (influence de sortie S %, d'arrivée A % -> cubic-bezier(S,0,1-A,1)) ---------- */
 function cb(x1, y1, x2, y2) {
@@ -285,7 +285,7 @@ function dessine(f) {
 /* ---------- Lecture : la voix donne le temps, l'image suit à 24 images par seconde ---------- */
 const q = new URLSearchParams(location.search);
 const voix = el('voix'), barre = el('temps'), bouton = el('jouer'), compteur = el('compteur'), etiquette = el('planche'), scene = el('scene');
-const PLANCHES = [[0, 'P1 logo'], [60, 'P2 les tuiles'], [216, 'P3 zoom sur Social post'], [378, 'P4 le clic'], [448, 'P5 le téléphone surgit'], [532, 'P6 dézoom'], [604, 'P7 les tuiles vers le téléphone'], [757, 'P8 One tap']].map(([f, n]) => [R(f), n]).concat([[624, 'P9 No app'], [821, 'P10 permission'], [965, 'P11 AI Host'], [1139, 'P12 les rooms'], [1373, 'P13 les sujets'], [1606, 'P14 la conversation'], [1955, 'P15 l’action'], [2182, 'P16 conversations'], [2304, 'P17 intelligence'], [2372, 'P18 dashboard'], [2489, 'P19 les freins'], [2575, 'P20 les publics'], [2656, 'P21 les actions'], [2800, 'P23 Experience'], [2898, 'P24 Cinco']]);
+const PLANCHES = [[0, 'P1 logo'], [60, 'P2 les tuiles'], [216, 'P3 zoom sur Social post'], [378, 'P4 le clic'], [448, 'P5 le téléphone surgit'], [532, 'P6 dézoom'], [604, 'P7 les tuiles vers le téléphone'], [757, 'P8 One tap']].map(([f, n]) => [R(f), n]).concat([[624, 'P9 No app'], [821, 'P10 permission'], [965, 'P11 AI Host'], [1366, 'P12 les rooms'], [1600, 'P13 les sujets'], [1833, 'P14 la conversation'], [2409, 'P15 l’action'], [2182, 'P16 conversations'], [2531, 'P17 intelligence'], [2599, 'P18 dashboard'], [2716, 'P19 les freins'], [2802, 'P20 les publics'], [2883, 'P21 les actions'], [3027, 'P23 Experience'], [3125, 'P24 Cinco']]);
 /* repères des planches sous le curseur de temps : un trait et un numéro par planche, cliquable */
 const reperes = el('reperes');
 PLANCHES.forEach(([f, nom]) => { const x = (f / FIN_BARRE * 100) + '%'; const i = document.createElement('i'); i.style.left = x; const b = document.createElement('b'); b.style.left = x; b.textContent = nom.split(' ')[0]; b.title = nom + ' — image ' + f; b.onclick = () => { arrete(); va(f); }; b._f = f; reperes.append(i, b); });
