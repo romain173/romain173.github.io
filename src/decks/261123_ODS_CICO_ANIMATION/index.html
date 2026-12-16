@@ -101,6 +101,14 @@ body.client #reperes,body.client #barre .n,body.client #barre .p{display:none}
 #t2 .feed .chrome{position:absolute;left:0;top:0;width:378px;height:820px;border-radius:0}
 #t2 .dit{position:absolute;left:42px;top:176.1px;width:310px;margin:0;font:300 16px/27.52px VisitQatar,system-ui,sans-serif;letter-spacing:.24px;color:rgba(255,255,255,.9);opacity:0}
 #t2 .dit span{opacity:0}
+#t2 .ech{position:absolute;left:8px;top:8px;width:378px;height:820px;border-radius:36px;background:linear-gradient(#03202acc,#031a22e6);opacity:0;visibility:hidden}
+#t2 .ech .bl{position:absolute;left:34px;width:310px;opacity:0}
+#t2 .ech .bl:nth-child(1){top:190px}#t2 .ech .bl:nth-child(2){top:292px}#t2 .ech .bl:nth-child(3){top:420px}#t2 .ech .bl:nth-child(4){top:548px}
+#t2 .ech small{display:block;margin:0 0 8px;font:700 8.5px/1 VisitQatar,system-ui,sans-serif;letter-spacing:.26em;text-transform:uppercase;color:#7fc3d6}
+#t2 .ech .v small{color:rgba(255,255,255,.6)}
+#t2 .ech p{margin:0;font:300 17px/26px VisitQatar,system-ui,sans-serif;letter-spacing:.24px;color:rgba(255,255,255,.94)}
+#t2 .ech .v p{color:rgba(255,255,255,.72)}
+#t2 .ech p span{opacity:0}
 #t2 .ligne{position:absolute;opacity:0;overflow:visible}
 #t2 .carte{position:absolute;width:346px;height:252px;box-sizing:border-box;padding:19px;border-radius:24px;background:#fff;font-family:VisitQatar,system-ui,sans-serif;color:#1f1f1f;box-shadow:0 30px 70px rgba(5,69,84,.30)}
 #t2 .carte h2{margin:0;font-size:15px;line-height:18px;font-weight:600;letter-spacing:-.15px}
@@ -154,11 +162,11 @@ body.client #reperes,body.client #barre .n,body.client #barre .p{display:none}
   <p id="titre17"><span style="color:#00627b">Conversational</span><span style="color:#054554">intelligence</span></p>
   <div id="suite"><div id="boite"><div id="t2"><div class="s"></div><div class="f"></div></div></div></div>
 </div>
-<div id="barre"><button id="jouer">Lecture</button><div id="piste"><input id="temps" type="range" min="0" max="3281" value="0" step="1"><div id="reperes"></div></div><span class="n" id="compteur"></span><span class="p" id="planche"></span><button id="son" type="button" title="Sound" aria-label="Sound"><svg class="son-oui" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h2.5L8 3v10L4.5 10H2z" fill="currentColor"/><path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6.3 6.3 0 0 1 0 9"/></svg><svg class="son-non" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h2.5L8 3v10L4.5 10H2z" fill="currentColor"/><path d="M10.8 6l3.6 4M14.4 6l-3.6 4"/></svg></button><input id="volume" type="range" min="0" max="100" value="100" step="1" title="Volume" aria-label="Volume"><button id="plein" type="button" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button></div>
-<audio id="voix" src="assets/son/voix_mike_v2_host_janet.mp3" preload="auto"></audio>
-<audio id="musique" src="assets/son/musique_bounce_montage_v2_niveau_005.mp3" preload="auto"></audio>
-<script src="tuiles_data.js?v=20261216v"></script>
-<script src="film.js?v=20261216v"></script>
-<script src="film9.js?v=20261216v"></script>
-<script src="film18.js?v=20261216v"></script>
+<div id="barre"><button id="jouer">Lecture</button><div id="piste"><input id="temps" type="range" min="0" max="3555" value="0" step="1"><div id="reperes"></div></div><span class="n" id="compteur"></span><span class="p" id="planche"></span><button id="son" type="button" title="Sound" aria-label="Sound"><svg class="son-oui" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h2.5L8 3v10L4.5 10H2z" fill="currentColor"/><path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6.3 6.3 0 0 1 0 9"/></svg><svg class="son-non" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h2.5L8 3v10L4.5 10H2z" fill="currentColor"/><path d="M10.8 6l3.6 4M14.4 6l-3.6 4"/></svg></button><input id="volume" type="range" min="0" max="100" value="100" step="1" title="Volume" aria-label="Volume"><button id="plein" type="button" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button></div>
+<audio id="voix" src="assets/son/voix_mike_v3_host_echange.mp3" preload="auto"></audio>
+<audio id="musique" src="assets/son/musique_bounce_montage_v3_niveau_005.mp3" preload="auto"></audio>
+<script src="tuiles_data.js?v=20261216x"></script>
+<script src="film.js?v=20261216x"></script>
+<script src="film9.js?v=20261216x"></script>
+<script src="film18.js?v=20261216x"></script>
 </html>
