@@ -49,26 +49,8 @@ figcaption{display:flex;gap:22px;align-items:baseline;margin:20px 4px 0}
 .vimeo iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
 </style></head>
 <body><main>
-<header><h1>Visit Qatar Experience<br>Animation</h1><p>Version 3 · 1 min 45 · voice-over and music · work in progress</p></header>
-<div class="video" id="vbloc"><div class="vimeo"><iframe id="vim" src="https://player.vimeo.com/video/1256294529?dnt=1&amp;title=0&amp;byline=0&amp;portrait=0&amp;controls=0&amp;playsinline=1" title="Visit Qatar Experience — Animation" allow="autoplay; fullscreen; picture-in-picture"></iframe><div class="clic" id="vclic"></div></div><div class="barre"><button id="vjouer" type="button">Play</button><input id="vtemps" type="range" min="0" max="1000" value="0" step="1" aria-label="Time"><button id="vson" class="plein" type="button" title="Sound" aria-label="Sound"><svg class="son-oui" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h2.5L8 3v10L4.5 10H2z" fill="currentColor"/><path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6.3 6.3 0 0 1 0 9"/></svg><svg class="son-non" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h2.5L8 3v10L4.5 10H2z" fill="currentColor"/><path d="M10.8 6l3.6 4M14.4 6l-3.6 4"/></svg></button><input id="vvol" class="vol" type="range" min="0" max="100" value="100" step="1" title="Volume" aria-label="Volume"><button id="vplein" class="plein" type="button" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button></div></div>
-<p class="note">Press Play · sound on</p>
+<header><h1>Visit Qatar Experience<br>Animation</h1><p>Version 4 · 1 min 53 · voice-over and music · work in progress</p></header>
+<div class="film"><iframe src="261123_ODS_CICO_ANIMATION/v4/index.html?client=1&amp;v=20261218i" title="Visit Qatar Experience — Animation" allow="autoplay; fullscreen" allowfullscreen></iframe></div>
+<p class="note">Press Play · sound on · best viewed on a computer · <a href="261123_ODS_CICO_ANIMATION/v4/index.html?client=1&amp;v=20261218i" target="_blank" rel="noopener">open full window ↗</a></p>
 </main>
-<script src="https://player.vimeo.com/api/player.js"></script>
-<script>
-(function(){var p=new Vimeo.Player(document.getElementById('vim')),b=document.getElementById('vjouer'),t=document.getElementById('vtemps'),tire=false,duree=0,joue=false,fin=false;
-p.getDuration().then(function(d){duree=d;});
-function bascule(){if(joue)p.pause();else{if(fin){p.setCurrentTime(0);fin=false;}p.play();}}
-b.onclick=bascule;document.getElementById('vclic').onclick=bascule;
-p.on('play',function(){joue=true;b.textContent='Pause';});p.on('pause',function(){joue=false;b.textContent='Play';});p.on('ended',function(){joue=false;fin=true;b.textContent='Play';});
-p.on('timeupdate',function(e){duree=e.duration||duree;if(!tire)t.value=Math.round(e.percent*1000);});
-t.oninput=function(){tire=true;if(duree)p.setCurrentTime(t.value/1000*duree);};t.onchange=function(){tire=false;};
-var so=document.getElementById('vson'),vo=document.getElementById('vvol'),vol=1,muet=false;
-function etat(){so.classList.toggle('coupe',muet||vol===0);p.setVolume(muet?0:vol);}
-so.onclick=function(){muet=!muet;if(!muet&&vol===0){vol=1;vo.value=100;}etat();};
-vo.oninput=function(){vol=vo.value/100;muet=false;etat();};
-var bloc=document.getElementById('vbloc');
-document.getElementById('vplein').onclick=function(){var d=document,en=d.fullscreenElement||d.webkitFullscreenElement;
-if(en){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return;}
-var f=bloc.requestFullscreen||bloc.webkitRequestFullscreen;if(f){var r=f.call(bloc);if(r&&r.catch)r.catch(function(){});}else p.requestFullscreen();};})();
-</script>
 </body></html>
